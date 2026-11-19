@@ -1,0 +1,35 @@
+import mongoose from 'mongoose';
+import { app } from './app.js';
+import { env } from './config/env.js';
+import { connectDatabase } from './config/db.js';
+
+try {
+  await connectDatabase();
+  const server = app.listen(env.port, '0.0.0.0', () =>
+    console.log(`NextHire API: http://localhost:${env.port} | MongoDB connected`),
+  );
+  server.on('error', (error) => {
+    console.error('Server could not start:', error.message);
+    process.exit(1);
+  });
+  let shuttingDown = false;
+  async function shutdown() {
+    if (shuttingDown) return;
+    shuttingDown = true;
+    const timer = setTimeout(() => process.exit(1), 10000);
+    timer.unref();
+    server.close(async () => {
+      await mongoose.disconnect();
+      clearTimeout(timer);
+      process.exit(0);
+    });
+  }
+  process.on('SIGINT', shutdown);
+  process.on('SIGTERM', shutdown);
+} catch (error) {
+  console.error('Startup failed:', error.message);
+  console.error(
+    'Check server/.env and make sure MongoDB is running. No MongoDB? Use npm run dev:demo.',
+  );
+  process.exit(1);
+}

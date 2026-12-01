@@ -1,0 +1,117 @@
+# REST API
+
+Base path: `/api`. All JSON responses. Success lists include `pagination: { page, limit, total, pages }`. Errors include `{ message }`. Pagination accepts `page >= 1` and `limit` from 1–50. Requests are validated; invalid inputs return 400.
+
+Cookie authentication is required for protected routes. Include credentials and an allowed browser `Origin` for writes. Do not put tokens in localStorage. Profile editing cannot change the immutable role or account email.
+
+| Method | Route                            | Access             | Purpose                                                                  |
+| ------ | -------------------------------- | ------------------ | ------------------------------------------------------------------------ |
+| GET    | `/health`                        | Public             | Database-backed health status                                            |
+| POST   | `/auth/register`                 | Public             | Register candidate or recruiter; create cookie session                   |
+| POST   | `/auth/login`                    | Public             | Validate credentials and create session                                  |
+| POST   | `/auth/logout`                   | Public             | Clear session cookie                                                     |
+| GET    | `/auth/me`                       | Signed in          | Current private user profile                                             |
+| PUT    | `/auth/profile`                  | Signed in          | Update allowlisted profile fields                                        |
+| GET    | `/jobs/meta`                     | Public             | Category counts, active job/company totals, public people count, options |
+| GET    | `/jobs`                          | Public             | Filtered, sorted, paginated open/unexpired jobs                          |
+| GET    | `/jobs/:id`                      | Public             | One non-deleted job, including `isOpen`                                  |
+| POST   | `/jobs`                          | Recruiter          | Publish a new job                                                        |
+| PUT    | `/jobs/:id`                      | Owning recruiter   | Replace editable job fields                                              |
+| DELETE | `/jobs/:id`                      | Owning recruiter   | Remove public listing while retaining history                            |
+| POST   | `/jobs/:id/save`                 | Candidate          | Idempotently save an active job                                          |
+| DELETE | `/jobs/:id/save`                 | Candidate          | Remove saved reference                                                   |
+| GET    | `/jobs/:id/applicants`           | Owning recruiter   | Paginated applications with candidate contact details                    |
+| POST   | `/applications/:jobId`           | Candidate          | Apply with cover letter and resume link                                  |
+| GET    | `/applications/job/:jobId`       | Candidate          | Current user’s application for this job, or null                         |
+| PATCH  | `/applications/:id/withdraw`     | Owning candidate   | Withdraw an active application                                           |
+| PATCH  | `/applications/:id/status`       | Owning recruiter   | Review/shortlist/reject/hire, except withdrawn applications              |
+| GET    | `/dashboard/summary`             | Signed in          | Role-specific counters                                                   |
+| GET    | `/dashboard/applications`        | Candidate          | Own application history                                                  |
+| GET    | `/dashboard/saved`               | Candidate          | Own saved jobs                                                           |
+| GET    | `/dashboard/jobs`                | Recruiter          | Own non-deleted jobs and applicant counts                                |
+| GET    | `/people`                        | Public             | Opted-in public profiles; never includes email or resume                 |
+| GET    | `/people/connections`            | Signed in          | Own paginated connections/requests; optional `with=id,id` narrows people |
+| POST   | `/people/:id/connect`            | Signed in          | Send a unique request to a discoverable profile                          |
+| PATCH  | `/people/connections/:id/accept` | Recipient          | Accept a pending invitation                                              |
+| DELETE | `/people/connections/:id`        | Either participant | Decline/cancel/remove a connection                                       |
+| POST   | `/contact`                       | Public             | Validate and persist a contact message                                   |
+
+`GET /jobs` filters: `q`, `location`, `category`, `type`, `workMode`, `experience`, `featured=true|false`, `currency`, `sort=newest|deadline|salary`, `salaryPeriod=month|year`, `page`, `limit`. Salary sorting requires currency and uses one period. Free-text inputs are bounded and escaped before use in regex filters.
+
+Registration body:
+
+```json
+{
+  "name": "Your Name",
+  "email": "you@example.com",
+  "password": "your-own-strong-password",
+  "role": "candidate",
+  "company": "",
+  "discoverable": false
+}
+```
+
+Recruiters require a company of at least 2 characters. Passwords require 8 characters and are capped at 72 UTF-8 bytes for bcrypt.
+
+Application body:
+
+```json
+{
+  "resumeUrl": "https://your-public-resume-link.example/resume.pdf",
+  "coverLetter": "A specific introduction of at least eighty characters explaining your interest and relevant experience."
+}
+```
+
+Job bodies use `title`, `company`, `location`, `category`, `type`, `workMode`, `experience`, `salaryMin`, `salaryMax`, `currency`, `salaryPeriod`, `description`, `responsibilities[]`, `requirements[]`, `benefits[]`, `skills[]`, `deadline` (YYYY-MM-DD), and `status` (open/closed). The server supplies ownership and featured status; client-supplied ownership fields are ignored.
+
+Application statuses: `submitted`, `reviewing`, `shortlisted`, `rejected`, `hired`, `withdrawn`. One application per candidate/job is enforced in a MongoDB compound unique index. Withdrawals retain history and do not permit resubmission. Deadlines are interpreted as UTC calendar dates, inclusive of the displayed date.
+
+HTTP statuses: 200/201 success, 400 validation, 401 unauthenticated, 403 role/ownership/origin denial, 404 missing resource, 409 duplicate/invalid state, 413 oversized JSON, 429 rate limit, 503 disconnected health status.
+
+# v1.1 API additions and changes
+
+All protected routes use the existing HttpOnly cookie and trusted Origin checks. Administrator accounts can only be created by the local bootstrap command or local demo seeding. Public registration does not accept the admin role.
+
+| Method | Path                                         | Access                           | Behaviour                                                               |
+| ------ | -------------------------------------------- | -------------------------------- | ----------------------------------------------------------------------- |
+| POST   | /api/auth/forgot-password                    | Public, limited                  | Generic acknowledgement; privately deliver a 15-minute reset link       |
+| POST   | /api/auth/reset-password                     | Public, limited                  | Body: token, password. Atomically consume token and revoke old sessions |
+| POST   | /api/auth/change-password                    | Signed-in                        | Body: currentPassword, password. Revoke all sessions                    |
+| GET    | /api/companies                               | Public                           | Search/paginated public directory                                       |
+| GET    | /api/companies/:slug/public                  | Public                           | Company details and approved open jobs                                  |
+| GET    | /api/companies/mine                          | Recruiter                        | Company workspaces and myRole; initialise a default workspace if needed |
+| POST   | /api/companies                               | Recruiter                        | Create a company owned by the current recruiter                         |
+| PUT    | /api/companies/:id                           | Owner/manager                    | Edit allowlisted profile fields                                         |
+| GET    | /api/companies/:id/team                      | Member                           | Team; pending invite metadata only for owner/manager                    |
+| POST   | /api/companies/:id/invitations               | Owner/manager                    | email, role; create an email-bound seven-day invitation                 |
+| DELETE | /api/companies/:id/invitations/:invitationId | Owner/manager                    | Revoke invitation                                                       |
+| POST   | /api/companies/invitations/preview           | Public                           | Validate token and return company name/role/expiry only                 |
+| POST   | /api/companies/invitations/accept            | Matching recruiter               | Atomically consume invitation and add membership                        |
+| PATCH  | /api/companies/:id/members/:userId           | Owner                            | Change non-owner role                                                   |
+| DELETE | /api/companies/:id/members/:userId           | Authorised manager/owner or self | Remove non-owner membership                                             |
+| GET    | /api/verification                            | Recruiter                        | Own verification status and review information                          |
+| POST   | /api/verification                            | Recruiter                        | website, evidence; submit/update manual review request                  |
+| POST   | /api/jobs/:id/report                         | Signed-in non-admin              | reason, details; one private report per user/job                        |
+| GET    | /api/jobs/:id/report                         | Signed-in                        | Only the caller's own report                                            |
+| GET    | /api/admin/summary                           | Admin                            | Totals and review queues                                                |
+| GET    | /api/admin/users                             | Admin                            | Search, role/status filters and pagination                              |
+| PATCH  | /api/admin/users/:id/status                  | Admin                            | status: active/suspended; revokes sessions                              |
+| GET    | /api/admin/recruiters                        | Admin                            | Search and verification filter                                          |
+| PATCH  | /api/admin/recruiters/:id/verification       | Admin                            | status and note; approval publishes pending posts                       |
+| GET    | /api/admin/jobs                              | Admin                            | Search and status/moderationStatus filters                              |
+| PATCH  | /api/admin/jobs/:id                          | Admin                            | moderationStatus, moderationNote, optional featured                     |
+| GET    | /api/admin/reports                           | Admin                            | Paginated reports with status filter                                    |
+| PATCH  | /api/admin/reports/:id                       | Admin                            | status, note, hideJob                                                   |
+| GET    | /api/admin/contacts                          | Admin                            | Search/status filters and pagination                                    |
+| PATCH  | /api/admin/contacts/:id                      | Admin                            | status, optional reply; replies use configured mail transport           |
+| GET    | /api/admin/audit                             | Admin                            | Search and paginated administrative activity                            |
+
+Company profile fields: name, tagline, description, website, logoUrl, industry, size, location, foundedYear and benefits[]. A logo can be a HTTPS URL or a validated PNG/JPEG/WebP data URL with at most 60 KB decoded bytes. Other profile URLs remain HTTPS-only.
+
+New job posts accept an optional companyId. It must be one of the caller's memberships; the server supplies the company's canonical name. Unverified authors produce pending posts; verified authors produce approved posts. Public listings/applications exclude unapproved posts. Pending/hidden/rejected details are restricted to authorised job managers/admins. Public job details also provide companyProfile and recruiterVerified; canManage is evaluated for the current authenticated user.
+
+Company owners/managers can manage company jobs/applicants. Recruiter members can manage their own jobs while they remain members. A job cannot be moved between companies by an edit. Administrator moderation holds cannot be removed by recruiter edits.
+
+Admin lists use items plus pagination. Other collections retain their original response keys. Search strings are bounded and escaped; pagination limits remain at most 50. Reports use reasons scam/misleading/discrimination/other and statuses open/reviewing/resolved/dismissed.
+
+Reset and invitation tokens are submitted in POST bodies; link fragments prevent tokens entering normal HTTP URL logs. There is no public file-mail inbox or token-preview endpoint. Invitation URLs are returned only to an authorised inviter and are still restricted to the recipient's email.

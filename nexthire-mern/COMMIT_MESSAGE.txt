@@ -1,0 +1,9 @@
+feat: add admin moderation, password recovery and company hiring teams
+
+- Add secure password reset/change flows and SMTP/local mail transports
+- Add admin dashboard, account suspension, support inbox and activity log
+- Add recruiter verification, job reporting and moderation
+- Add company profiles, logo uploads and role-based recruiter teams
+- Refresh responsive account, company and dashboard interfaces
+- Preserve existing MERN flows and add integration coverage
+- Defer email verification to the next release

@@ -1,0 +1,39 @@
+{
+  "name": "nexthire-mern",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Full-stack job portal and career network \u2014 Module 26 final assignment",
+  "type": "module",
+  "workspaces": [
+    "client",
+    "server"
+  ],
+  "engines": {
+    "node": ">=22.12.0",
+    "npm": ">=10"
+  },
+  "scripts": {
+    "setup": "node scripts/setup.mjs",
+    "dev": "concurrently -k -n API,WEB -c cyan,green \"npm run dev -w server\" \"npm run dev -w client\"",
+    "dev:demo": "concurrently -k -n API,WEB -c cyan,green \"node scripts/demo.mjs\" \"npm run dev -w client\"",
+    "build": "npm run build -w client",
+    "start": "npm start -w server",
+    "seed": "npm run seed -w server",
+    "test": "node --test --test-concurrency=1 server/test/*.test.js",
+    "check": "node scripts/check.mjs",
+    "format": "prettier --write .",
+    "admin:create": "node scripts/admin.mjs",
+    "mail:inbox": "node scripts/mail-inbox.mjs"
+  },
+  "devDependencies": {
+    "concurrently": "^9.2.1",
+    "mongodb-memory-server": "^11.3.0",
+    "prettier": "^3.10.1",
+    "supertest": "^7.2.2"
+  },
+  "config": {
+    "mongodbMemoryServer": {
+      "version": "7.0.24"
+    }
+  }
+}

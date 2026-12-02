@@ -143,10 +143,18 @@ export const jobSchema = z
     path: ['salaryMax'],
     message: 'Maximum salary must be at least the minimum',
   });
-export const applicationSchema = z.object({
-  coverLetter: text(80, 5000),
-  resumeUrl: safeUrl.refine(Boolean, 'A public HTTPS resume link is required'),
-});
+export const applicationSchema = z
+  .object({
+    coverLetter: text(80, 5000),
+    resumeUrl: safeUrl.default(''),
+    resumeFileId: z
+      .string()
+      .regex(/^[a-f\d]{24}$/i)
+      .optional(),
+  })
+  .refine((data) => Boolean(data.resumeUrl || data.resumeFileId), {
+    message: 'Choose an uploaded CV or provide a public HTTPS resume link',
+  });
 export const contactSchema = z.object({
   name: text(2, 80),
   email: z.email().trim().toLowerCase().max(254),

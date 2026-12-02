@@ -20,7 +20,9 @@ import {
 } from 'lucide-react';
 import { useAuth } from '../store/auth';
 import { useResource, usePageTitle, useSafePage } from '../lib/hooks';
-import { api } from '../lib/api';
+import { api, avatarUrl } from '../lib/api';
+import ApplicationTimeline, { ResumeLink } from '../components/ApplicationTimeline';
+import { Bell, GraduationCap } from 'lucide-react';
 import { dateLabel, jobIsOpen } from '../lib/format';
 import { notify } from '../store/toast';
 import {
@@ -46,7 +48,7 @@ export function DashboardLayout() {
       <div className="container dashboard-shell">
         <aside className="dashboard-sidebar">
           <div className="sidebar-profile">
-            <Avatar name={user.name} large />
+            <Avatar name={user.name} src={avatarUrl(user)} large />
             <h2>{user.name}</h2>
             <span className="role-pill">{candidate ? 'Candidate' : 'Recruiter'}</span>
           </div>
@@ -72,6 +74,16 @@ export function DashboardLayout() {
                 My job posts
               </NavLink>
             )}
+            {candidate && (
+              <NavLink to="/dashboard/career">
+                <GraduationCap size={19} />
+                Career details
+              </NavLink>
+            )}
+            <NavLink to="/dashboard/notifications">
+              <Bell size={19} />
+              Notifications
+            </NavLink>
             <NavLink to="/dashboard/connections">
               <Users size={19} />
               Connections
@@ -147,7 +159,7 @@ export function Overview() {
     user.location,
     user.bio,
     user.skills?.length,
-    candidate ? user.resumeUrl : user.company,
+    candidate ? user.resumeUrl || user.resumeFile?.fileId : user.company,
   ].filter(Boolean).length;
   return (
     <>
@@ -278,15 +290,8 @@ export function Applications() {
           <StatusBadge status={details.status} />
           <h3 className="modal-subheading">Your introduction</h3>
           <p className="preserve-lines">{details.coverLetter}</p>
-          <a
-            className="btn btn-secondary btn-sm"
-            href={details.resumeUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Open your resume
-            <ExternalLink size={15} />
-          </a>
+          <ResumeLink application={details} />
+          <ApplicationTimeline application={details} />
         </Modal>
       )}
     </>

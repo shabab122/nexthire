@@ -1,5 +1,47 @@
 import mongoose from 'mongoose';
 
+const fileSchema = new mongoose.Schema(
+  {
+    fileId: { type: mongoose.Schema.Types.ObjectId, required: true },
+    name: String,
+    size: Number,
+    mime: String,
+    uploadedAt: { type: Date, default: Date.now },
+  },
+  { _id: false },
+);
+const educationSchema = new mongoose.Schema({
+  institution: String,
+  degree: String,
+  fieldOfStudy: String,
+  startDate: String,
+  endDate: String,
+  current: Boolean,
+  description: String,
+});
+const experienceSchema = new mongoose.Schema({
+  company: String,
+  title: String,
+  location: String,
+  startDate: String,
+  endDate: String,
+  current: Boolean,
+  description: String,
+});
+const projectSchema = new mongoose.Schema({
+  title: String,
+  description: String,
+  url: String,
+  technologies: [String],
+});
+const certificationSchema = new mongoose.Schema({
+  name: String,
+  issuer: String,
+  issueDate: String,
+  expiryDate: String,
+  credentialId: String,
+  credentialUrl: String,
+});
 const schema = new mongoose.Schema(
   {
     name: { type: String, required: true, maxlength: 80 },
@@ -35,6 +77,18 @@ const schema = new mongoose.Schema(
     bio: { type: String, default: '' },
     website: { type: String, default: '' },
     resumeUrl: { type: String, default: '' },
+    resumeFile: { type: fileSchema, default: undefined },
+    avatarFile: { type: fileSchema, default: undefined },
+    candidateProfile: {
+      education: { type: [educationSchema], default: [] },
+      experience: { type: [experienceSchema], default: [] },
+      projects: { type: [projectSchema], default: [] },
+      certifications: { type: [certificationSchema], default: [] },
+    },
+    notificationPreferences: {
+      applicationEmails: { type: Boolean, default: true },
+      connectionEmails: { type: Boolean, default: true },
+    },
     skills: { type: [String], default: [] },
     discoverable: { type: Boolean, default: false },
     savedJobs: [{ type: mongoose.Schema.Types.ObjectId, ref: 'Job' }],
@@ -68,5 +122,7 @@ export function publicPerson(user) {
     skills: user.skills,
     website: user.website,
     verified: user.recruiterVerification?.status === 'verified',
+    avatarFile: user.avatarFile,
+    candidateProfile: user.role === 'candidate' ? user.candidateProfile : undefined,
   };
 }

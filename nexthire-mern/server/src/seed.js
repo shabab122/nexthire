@@ -3,6 +3,7 @@ import { env } from './config/env.js';
 import { connectDatabase } from './config/db.js';
 import { seedDemo } from './seed-data.js';
 import { migrateLegacyCompanies } from './lib/companies.js';
+import { migrateApplicationHistory } from './lib/application-workflow.js';
 
 try {
   if (env.production)
@@ -12,6 +13,7 @@ try {
   await connectDatabase();
   await seedDemo();
   await migrateLegacyCompanies();
+  await migrateApplicationHistory();
   console.log('Demo data is ready. Existing records were preserved.');
   console.log('Candidate: candidate@example.com / Candidate123!');
   console.log('Recruiter: recruiter@example.com / Recruiter123!');

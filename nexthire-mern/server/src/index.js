@@ -3,10 +3,14 @@ import { app } from './app.js';
 import { env } from './config/env.js';
 import { connectDatabase } from './config/db.js';
 import { migrateLegacyCompanies } from './lib/companies.js';
+import { migrateApplicationHistory } from './lib/application-workflow.js';
+import { startNotificationWorker } from './lib/notifications.js';
 
 try {
   await connectDatabase();
   await migrateLegacyCompanies();
+  await migrateApplicationHistory();
+  const stopNotifications = startNotificationWorker();
   const server = app.listen(env.port, '0.0.0.0', () =>
     console.log(`NextHire API: http://localhost:${env.port} | MongoDB connected`),
   );
@@ -21,6 +25,7 @@ try {
     const timer = setTimeout(() => process.exit(1), 10000);
     timer.unref();
     server.close(async () => {
+      await stopNotifications();
       await mongoose.disconnect();
       clearTimeout(timer);
       process.exit(0);

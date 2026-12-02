@@ -15,7 +15,8 @@ import {
 } from 'lucide-react';
 import { useResource, usePageTitle, useSafePage } from '../lib/hooks';
 import { useAuth } from '../store/auth';
-import { api } from '../lib/api';
+import { api, avatarUrl } from '../lib/api';
+import { Bell, UserRound } from 'lucide-react';
 import { dateLabel } from '../lib/format';
 import {
   Button,
@@ -36,12 +37,14 @@ export function AdminLayout() {
   const user = useAuth((state) => state.user);
   const entries = [
     ['/admin', 'Overview', LayoutDashboard],
+    ['/admin/notifications', 'Notifications', Bell],
     ['/admin/users', 'People & accounts', Users],
     ['/admin/recruiters', 'Recruiter verification', BadgeCheck],
     ['/admin/jobs', 'Job moderation', BriefcaseBusiness],
     ['/admin/reports', 'Job reports', Flag],
     ['/admin/contacts', 'Support inbox', Mail],
     ['/admin/audit', 'Activity log', ScrollText],
+    ['/admin/profile', 'My profile', UserRound],
     ['/admin/security', 'Account security', LockKeyhole],
   ];
   return (
@@ -66,7 +69,7 @@ export function AdminLayout() {
             ))}
           </nav>
           <div className="admin-sidebar-footer">
-            <Avatar name={user.name} />
+            <Avatar name={user.name} src={avatarUrl(user)} />
             <div>
               <strong>{user.name}</strong>
               <span>Administrator</span>

@@ -1,4 +1,4 @@
-# Testing NextHire v1.1.0
+# Testing NextHire v1.2.0
 
 Run from the project root:
 
@@ -34,3 +34,9 @@ New tests cover:
 Check public company directory and profiles, recruiter workspace editing, logo upload, invitations and acceptance, verification submission and feedback, admin filters/review dialogs, job reports, local reset email links, account security, keyboard modal behaviour and mobile widths. The delivery verification records the checks actually run; this checklist alone does not prove completion.
 
 For production SMTP, send to a controlled mailbox using your actual provider and confirm delivery, link origin and spam handling. Automated local transports cannot establish deliverability.
+
+## v1.2 automated coverage
+
+The v1.1 suite remains and a new real-MongoDB suite covers GridFS uploads/downloads, fake/oversized files, private CV permissions, submitted CV version retention, photo processing/discovery, career validation and field protection, safe public profiles, authorised applicant profiles, status transition history/terminal states/concurrency, legacy history import, combined applicant search/filter/pagination, notification recipients/read privacy/preferences, persisted email delivery/retry/claims, and loss of file/profile access after team removal.
+
+Browser review uses isolated fictional data and test-session setup outside the shipped source. It exercises the actual built client and API. See VERIFICATION.md for observed checks and limits.

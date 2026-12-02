@@ -5,8 +5,15 @@ import { User } from '../models/User.js';
 import { validate, registerSchema, loginSchema, profileSchema } from '../lib/validation.js';
 import { assert } from '../lib/errors.js';
 import { requireAuth, createSession, clearSession } from '../middleware/auth.js';
+import { requireRole } from '../middleware/auth.js';
+import { candidateProfileSchema } from '../lib/candidate-validation.js';
 
 export const authRouter = Router();
+authRouter.put('/candidate-profile', requireAuth, requireRole('candidate'), async (req, res) => {
+  req.user.candidateProfile = validate(candidateProfileSchema, req.body);
+  await req.user.save();
+  res.json({ user: req.user, message: 'Your career profile has been updated.' });
+});
 const authLimit = rateLimit({
   windowMs: 15 * 60 * 1000,
   limit: 30,

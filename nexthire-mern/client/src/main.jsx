@@ -5,6 +5,7 @@ import App from './App';
 import '@fontsource-variable/manrope';
 import './styles.css';
 import './workspace.css';
+import './career.css';
 
 ReactDOM.createRoot(document.getElementById('root')).render(
   <React.StrictMode>

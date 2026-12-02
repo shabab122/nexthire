@@ -7,7 +7,7 @@ export function Badge({ status, children }) {
   return (
     <span className={'workspace-badge badge-' + (status || 'neutral')}>
       {status === 'verified' && <BadgeCheck size={15} />}
-      {children || (status || '').replaceAll('_', ' ')}
+      {children ?? (status || '').replaceAll('_', ' ')}
     </span>
   );
 }

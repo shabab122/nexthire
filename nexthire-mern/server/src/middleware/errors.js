@@ -1,4 +1,14 @@
 export function errorHandler(error, _req, res, _next) {
+  if (error.code === 'LIMIT_FILE_SIZE')
+    return res
+      .status(413)
+      .json({
+        message: 'This file is too large. CVs can be up to 5 MB; profile photos up to 3 MB.',
+      });
+  if (error.name === 'MulterError')
+    return res
+      .status(400)
+      .json({ message: 'Upload one file using the file field, without additional form fields.' });
   if (error.code === 11000)
     return res.status(409).json({ message: 'This record already exists. Refresh and try again.' });
   if (error.type === 'entity.parse.failed')

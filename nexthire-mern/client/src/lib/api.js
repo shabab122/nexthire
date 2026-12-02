@@ -7,15 +7,16 @@ export class ApiError extends Error {
 }
 export async function api(path, options = {}) {
   let response;
+  const multipart = options.body instanceof FormData;
   try {
     response = await fetch(`${base}${path}`, {
       ...options,
       credentials: 'include',
       headers: {
-        ...(options.body ? { 'Content-Type': 'application/json' } : {}),
+        ...(options.body && !multipart ? { 'Content-Type': 'application/json' } : {}),
         ...options.headers,
       },
-      body: options.body ? JSON.stringify(options.body) : undefined,
+      body: multipart ? options.body : options.body ? JSON.stringify(options.body) : undefined,
     });
   } catch (error) {
     if (error.name === 'AbortError') throw error;
@@ -33,6 +34,14 @@ export async function api(path, options = {}) {
       response.status,
     );
   }
+  if (
+    options.method &&
+    options.method !== 'GET' &&
+    ['notifications', 'applications', 'people'].some(
+      (prefix) => path === '/' + prefix || path.startsWith('/' + prefix + '/'),
+    )
+  )
+    window.dispatchEvent(new Event('notifications-updated'));
   return data;
 }
 export const queryString = (object) => {
@@ -41,3 +50,7 @@ export const queryString = (object) => {
     if (value !== '' && value !== undefined && value !== null) params.set(key, value);
   return params.toString();
 };
+
+export const fileUrl = (id) => base + '/files/' + id;
+export const avatarUrl = (user) =>
+  user?.avatarFile?.fileId ? fileUrl(user.avatarFile.fileId) : undefined;

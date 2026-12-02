@@ -13,6 +13,8 @@ import {
 import { useAuth } from '../store/auth';
 import { notify } from '../store/toast';
 import { Logo, Avatar, Toasts } from './UI';
+import NotificationBell from './NotificationBell';
+import { avatarUrl } from '../lib/api';
 
 export default function Layout() {
   const { user, logout } = useAuth();
@@ -53,8 +55,9 @@ export default function Layout() {
           <div className="header-actions">
             {user ? (
               <>
+                <NotificationBell />
                 <Link className="account-link" to="/dashboard" aria-label="Dashboard">
-                  <Avatar name={user.name} />
+                  <Avatar name={user.name} src={avatarUrl(user)} />
                   <span>Dashboard</span>
                 </Link>
                 <button
@@ -144,11 +147,13 @@ export default function Layout() {
             <Link to={user ? '/dashboard' : '/register'}>Your dashboard</Link>
             <Link
               to={
-                user?.role === 'recruiter'
-                  ? '/dashboard/jobs/new'
-                  : user
-                    ? '/dashboard/applications'
-                    : '/register?role=recruiter'
+                user?.role === 'admin'
+                  ? '/admin/jobs'
+                  : user?.role === 'recruiter'
+                    ? '/dashboard/jobs/new'
+                    : user
+                      ? '/dashboard/applications'
+                      : '/register?role=recruiter'
               }
             >
               {user?.role === 'admin'

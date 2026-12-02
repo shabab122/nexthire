@@ -28,6 +28,9 @@ import Companies, {
   TeamInvitation,
 } from './pages/Companies';
 import { AdminLayout, AdminOverview, AdminList } from './pages/Admin';
+import CareerProfile from './pages/CareerProfile';
+import PersonProfile from './pages/PersonProfile';
+import Notifications from './pages/Notifications';
 
 function RequireAuth() {
   const user = useAuth((state) => state.user);
@@ -86,6 +89,7 @@ export default function App() {
           <Route path="jobs" element={<Jobs />} />
           <Route path="jobs/:id" element={<JobDetails />} />
           <Route path="people" element={<People />} />
+          <Route path="people/:id" element={<PersonProfile />} />
           <Route path="contact" element={<Contact />} />
           <Route path="companies" element={<Companies />} />
           <Route path="companies/:slug" element={<CompanyDetails />} />
@@ -108,6 +112,8 @@ export default function App() {
                 <Route path="contacts" element={<AdminList key="contacts" kind="contacts" />} />
                 <Route path="audit" element={<AdminList key="audit" kind="audit" />} />
                 <Route path="security" element={<SecuritySettings />} />
+                <Route path="notifications" element={<Notifications />} />
+                <Route path="profile" element={<Profile />} />
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Route>
@@ -115,10 +121,12 @@ export default function App() {
               <Route index element={<Overview />} />
               <Route path="profile" element={<Profile />} />
               <Route path="security" element={<SecuritySettings />} />
+              <Route path="notifications" element={<Notifications />} />
               <Route path="connections" element={<Connections />} />
               <Route element={<RequireRole role="candidate" />}>
                 <Route path="applications" element={<Applications />} />
                 <Route path="saved" element={<SavedJobs />} />
+                <Route path="career" element={<CareerProfile />} />
               </Route>
               <Route element={<RequireRole role="recruiter" />}>
                 <Route path="company" element={<CompanyWorkspace />} />

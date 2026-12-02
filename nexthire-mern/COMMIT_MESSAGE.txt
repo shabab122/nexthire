@@ -1,9 +1,9 @@
-feat: add admin moderation, password recovery and company hiring teams
+feat: add candidate uploads, career profiles and application activity
 
-- Add secure password reset/change flows and SMTP/local mail transports
-- Add admin dashboard, account suspension, support inbox and activity log
-- Add recruiter verification, job reporting and moderation
-- Add company profiles, logo uploads and role-based recruiter teams
-- Refresh responsive account, company and dashboard interfaces
-- Preserve existing MERN flows and add integration coverage
-- Defer email verification to the next release
+- Add private CV and processed profile photo uploads backed by MongoDB GridFS
+- Add education, experience, projects and certifications
+- Enforce application stages and record candidate-visible status history
+- Add private notifications, email preferences and durable delivery retries
+- Add applicant search, skill/stage filters and pagination
+- Preserve v1.1 features and extend integration coverage
+- Keep email verification deferred

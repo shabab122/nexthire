@@ -5,6 +5,7 @@ import { User } from '../models/User.js';
 import { requireAuth, requireRole } from '../middleware/auth.js';
 import { pagination } from '../lib/validation.js';
 import { jobAccessFilter } from '../lib/companies.js';
+import { applicationView } from '../lib/application-workflow.js';
 
 export const dashboardRouter = Router();
 dashboardRouter.use(requireAuth);
@@ -39,10 +40,19 @@ dashboardRouter.get('/applications', requireRole('candidate'), async (req, res) 
   const { page, limit, skip } = pagination(req.query, 10);
   const filter = { candidate: req.user._id };
   const [applications, total] = await Promise.all([
-    Application.find(filter).populate('job').sort({ createdAt: -1 }).skip(skip).limit(limit).lean(),
+    Application.find(filter)
+      .populate('job')
+      .populate('history.actor', 'name role')
+      .sort({ createdAt: -1 })
+      .skip(skip)
+      .limit(limit)
+      .lean(),
     Application.countDocuments(filter),
   ]);
-  res.json({ applications, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
+  res.json({
+    applications: applications.map(applicationView),
+    pagination: { page, limit, total, pages: Math.ceil(total / limit) },
+  });
 });
 dashboardRouter.get('/jobs', requireRole('recruiter'), async (req, res) => {
   const { page, limit, skip } = pagination(req.query, 10);

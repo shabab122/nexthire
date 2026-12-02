@@ -3,6 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { User } from './models/User.js';
 import { Job } from './models/Job.js';
 import { Application } from './models/Application.js';
+import { Notification } from './models/Notification.js';
 import { Company } from './models/Company.js';
 import { companySlug } from './lib/companies.js';
 
@@ -31,6 +32,49 @@ export async function seedDemo() {
     location: 'Dhaka, Bangladesh',
     bio: 'I enjoy turning complex problems into simple, accessible interfaces. Currently exploring React and full-stack development.',
     skills: ['React', 'JavaScript', 'CSS'],
+    candidateProfile: {
+      education: [
+        {
+          institution: 'Example University',
+          degree: 'BSc in Computer Science',
+          fieldOfStudy: 'Software Engineering',
+          startDate: '2023-01',
+          endDate: '',
+          current: true,
+          description: 'Fictional local demo education entry.',
+        },
+      ],
+      experience: [
+        {
+          company: 'Example Product Studio',
+          title: 'Frontend Development Intern',
+          location: 'Dhaka, Bangladesh',
+          startDate: '2025-01',
+          endDate: '2025-06',
+          current: false,
+          description:
+            'Built accessible interfaces and worked with a collaborative product team. Fictional demo experience.',
+        },
+      ],
+      projects: [
+        {
+          title: 'A thoughtful job portal',
+          description:
+            'A fictional React project that connects people with practical opportunities.',
+          url: 'https://example.com',
+          technologies: ['React', 'JavaScript'],
+        },
+      ],
+      certifications: [
+        {
+          name: 'Web Development Foundations',
+          issuer: 'Example Learning',
+          issueDate: '2024-09',
+          credentialId: 'DEMO-001',
+          credentialUrl: 'https://example.com',
+        },
+      ],
+    },
     discoverable: true,
   });
   const recruiter = await person('recruiter@example.com', 'Recruiter123!', {
@@ -350,6 +394,22 @@ export async function seedDemo() {
       },
     },
     { upsert: true },
+  );
+  await Notification.updateOne(
+    { recipient: candidate._id, eventKey: 'demo:welcome:v1.2' },
+    {
+      $setOnInsert: {
+        recipient: candidate._id,
+        eventKey: 'demo:welcome:v1.2',
+        group: 'applications',
+        title: 'Your next chapter starts here',
+        message:
+          'This is a sample notification for the local demo. Your real application and connection updates appear here too.',
+        actionUrl: '/dashboard/applications',
+        email: { status: 'disabled', attempts: 0 },
+      },
+    },
+    { upsert: true, setDefaultsOnInsert: true },
   );
   return { candidate, recruiter, admin, jobs };
 }

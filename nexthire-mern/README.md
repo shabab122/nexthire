@@ -1,21 +1,24 @@
 # NextHire — Careers, Companies & Hiring Teams
 
-Version 1.1.0 · React, Zustand, Node.js, Express and MongoDB
+Version 1.2.0 · React, Zustand, Node.js, Express and MongoDB
 
-NextHire connects candidates with jobs and professional contacts, and gives recruiters a company workspace for hiring. This release extends the original supplied MERN project. Email verification is intentionally deferred.
+NextHire connects candidates with jobs and professional contacts, and gives recruiters a company workspace for hiring. This release extends the supplied v1.1 ZIP in place. Email verification remains deferred.
 
 ## What is included
 
-- Candidate/recruiter accounts, job search/filter/sort/pagination, saved jobs, applications and withdrawal.
-- Recruiter job management, applicant review and application status updates.
-- Public community discovery, private profile settings and connection requests.
-- Forgot/reset/change password, expiring single-use reset links and session revocation on password change.
-- Administrator dashboard: accounts, suspension/restoration, recruiter verification, job moderation/featured jobs, reports, support replies and activity log.
-- Recruiter verification requests, review notes and verified badges. Unverified recruiters submit new jobs for moderation; verified recruiters publish directly.
-- Job reporting with a private reporter identity and admin resolution.
-- Company directory and public pages, logo upload, company information and open jobs.
-- Multiple company workspaces and email-bound team invitations with owner, manager and recruiter roles.
-- Responsive company, admin, account and team screens, along with improved existing navigation and styling.
+All v1.1 account, admin, company, team, recruiter verification, job moderation, application, saved-job, contact and networking features remain available.
+
+This release completes the next five planned items:
+
+| Item | Feature                              | Behaviour                                                                                                           |
+| ---- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
+| 6    | CV and profile photo uploads         | Private PDF CVs, processed profile photos, authenticated downloads and application-specific CV snapshots            |
+| 7    | Detailed candidate profiles          | Education, work experience, projects and certifications; public opt-in profiles and authorised applicant review     |
+| 8    | Application history and rules        | Timestamped transitions, actor names, optional candidate messages, terminal states and concurrent-update protection |
+| 9    | Notification centre and email alerts | Application/connection activity, unread counts, read controls, email preferences and a durable delivery queue       |
+| 10   | Applicant search and filtering       | Search name/headline/email, match skills, filter stage, sort and paginate within an authorised job                  |
+
+New screens match the existing green NextHire interface and responsive dashboard layout. Email verification is not included.
 
 ## Requirements
 
@@ -170,12 +173,43 @@ npm test
 npm run build
 ```
 
-The tests use isolated real MongoDB processes, not your normal database. See `docs/TESTING.md`, `docs/VERIFICATION.md` and `docs/API.md`. For this release's details, see `docs/UPGRADE_v1.1.md`. A commit message is included in `COMMIT_MESSAGE.txt`.
+The tests use isolated real MongoDB processes, not your normal database. See `docs/TESTING.md`, `docs/VERIFICATION.md` and `docs/API.md`. For this release's details, see docs/UPGRADE_v1.2.md; the previous release notes remain in docs/UPGRADE_v1.1.md. A commit message is included in `COMMIT_MESSAGE.txt`.
+
+## CVs, photos and career profiles
+
+Open **My profile** to upload a PDF CV (up to 5 MB) and a PNG/JPEG/WebP photo (up to 3 MB, maximum 20 million pixels). Photos are decoded, resized and re-encoded to WebP with metadata removed. CVs download as attachments.
+
+Files are stored in the same MongoDB database through GridFS, in privateUploads.files and privateUploads.chunks. No writable hosting upload directory or third-party file service is required. Back up these collections with the rest of your database.
+
+An application can use the current uploaded CV or the existing HTTPS resume-link flow. Each application retains the uploaded CV version submitted at that time; replacing/removing the profile CV does not change earlier applications. Reviewers cannot download a newer, unsubmitted profile CV. Download permissions are checked on each request against the application and current hiring-team membership. Administrators can review submitted application files. Removed company members lose review/download access.
+
+Public discovery never includes the CV or email address. A current photo is public only for an active, discoverable profile; owners, accepted connections and authorised hiring reviewers can view the private profile photo. **Career details** lets candidates add/edit/remove education, experience, projects and certifications. Save the profile after editing its draft. These details are public when discovery is enabled; otherwise they are available to authorised reviewers after an application.
+
+## Application stages
+
+| Current stage              | Recruiter actions                | Candidate action |
+| -------------------------- | -------------------------------- | ---------------- |
+| Submitted                  | Reviewing, shortlisted, rejected | Withdraw         |
+| Reviewing                  | Shortlisted, rejected            | Withdraw         |
+| Shortlisted                | Hired, rejected                  | Withdraw         |
+| Hired, rejected, withdrawn | No further transitions           | No withdrawal    |
+
+Hiring reviewers must explicitly choose the next stage. Optional messages are visible to the candidate in the status timeline; they are not private recruiter notes. Previous records get an explicitly labelled imported-current-state entry. The system does not invent historical transitions that were never recorded.
+
+## Notifications and activity emails
+
+The header bell opens **Notifications**. Application submission/status/withdrawal and connection requests/acceptances create private activity records. Company owners/managers and an active job author receive relevant hiring activity. Users can mark one/all as read, filter unread/activity types and configure application/connection emails.
+
+The bell/inbox refresh while visible, approximately every 30 seconds. The API also updates the count immediately after local read actions. A background worker checks persisted pending email records every five seconds and retries failed deliveries up to five attempts. It uses the same SMTP or local file transport configured above. File mode writes messages locally; it does not deliver to real inboxes. Email preference changes are checked again before delivery.
+
+For public use, verify SMTP with a controlled mailbox. Delivery is retried, but an interruption after provider acceptance can produce a duplicate email. A database failure between saving a business action and queueing its notification is logged; the successful application/connection is retained. This release does not switch your standalone MongoDB requirement to replica-set transactions.
 
 ## Boundaries
 
-Email verification, CV uploads, direct messaging, interview scheduling, notification inboxes, payments and automated AI hiring decisions are not part of this release. Company logos are supported; resume applications still use HTTPS links. A verified recruiter badge records manual review and is not a guarantee of every employer claim.
+Email verification, private recruiter notes/boards, direct messaging, interview scheduling, saved-search alerts, recommendation systems and payments remain future work. No automated AI hiring decision is implemented.
 
-Rate limiting is currently per server process; use a shared store before horizontally scaling. Search remains bounded regex search. SMTP delivery depends on your configured provider; the local/test transports do not prove real inbox delivery. Backups, comprehensive accessibility testing, distributed race-condition review and a penetration audit remain deployment responsibilities.
+PDF uploads are restricted by size and header/end-marker checks and are served as authenticated attachments. This is not comprehensive PDF malware scanning. Archived CV versions are retained for application history; unused-file retention/purging is not automatic. Plan storage retention and malware scanning for an exposed production service.
 
-Do not commit `.env`, local mail messages, personal CVs or `node_modules`. Install dependencies using the lockfile.
+Rate limits are per server process; a shared limiter is needed for multiple server instances. Search remains bounded regex search. Backup/restore, full accessibility testing, load testing and a penetration audit remain deployment work.
+
+Do not commit private environment settings, local mail messages, personal CVs or node_modules. Install dependencies using the lockfile.

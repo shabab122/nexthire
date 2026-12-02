@@ -284,6 +284,7 @@ function UsersIcon() {
 }
 function ApplyModal({ job, user, onClose, onSuccess }) {
   const [resumeUrl, setResumeUrl] = useState(user.resumeUrl || '');
+  const [source, setSource] = useState(user.resumeFile?.fileId ? 'file' : 'link');
   const [coverLetter, setCoverLetter] = useState('');
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState('');
@@ -292,9 +293,12 @@ function ApplyModal({ job, user, onClose, onSuccess }) {
     setBusy(true);
     setError('');
     try {
-      const result = await api(`/applications/${job._id}`, {
+      const result = await api('/applications/' + job._id, {
         method: 'POST',
-        body: { resumeUrl, coverLetter },
+        body: {
+          coverLetter,
+          ...(source === 'file' ? { resumeFileId: user.resumeFile.fileId } : { resumeUrl }),
+        },
       });
       notify(result.message);
       onSuccess();
@@ -311,16 +315,49 @@ function ApplyModal({ job, user, onClose, onSuccess }) {
       </p>
       <form className="stack-form" onSubmit={submit}>
         <FormError message={error} />
-        <Input
-          label="Resume link"
-          type="url"
-          required
-          maxLength={1000}
-          value={resumeUrl}
-          onChange={(event) => setResumeUrl(event.target.value)}
-          placeholder="https://your-public-resume-link"
-          hint="Use an HTTPS link to your resume, such as Google Drive with viewer access enabled. File uploads are not required."
-        />
+        {user.resumeFile?.fileId && (
+          <fieldset className="resume-source-choice">
+            <legend>Choose your CV</legend>
+            <label>
+              <input
+                type="radio"
+                name="resumeSource"
+                checked={source === 'file'}
+                onChange={() => setSource('file')}
+              />
+              <span>
+                <strong>Use uploaded CV</strong>
+                <small>{user.resumeFile.name} · Private PDF</small>
+              </span>
+            </label>
+            <label>
+              <input
+                type="radio"
+                name="resumeSource"
+                checked={source === 'link'}
+                onChange={() => setSource('link')}
+              />
+              <span>Use a different HTTPS resume link</span>
+            </label>
+          </fieldset>
+        )}
+        {source === 'link' && (
+          <Input
+            label="Resume link"
+            type="url"
+            required
+            maxLength={1000}
+            value={resumeUrl}
+            onChange={(event) => setResumeUrl(event.target.value)}
+            placeholder="https://your-public-resume-link"
+            hint="Use an accessible HTTPS link. You can also upload a private PDF from My profile."
+          />
+        )}
+        {source === 'file' && (
+          <div className="notice">
+            This application keeps the CV you submit now, even if you replace your profile CV later.
+          </div>
+        )}
         <Textarea
           label="A note to the hiring team"
           required
@@ -329,7 +366,7 @@ function ApplyModal({ job, user, onClose, onSuccess }) {
           value={coverLetter}
           onChange={(event) => setCoverLetter(event.target.value)}
           placeholder="Tell them what interests you about this role and what you would bring to the team."
-          hint={`${coverLetter.length}/5000 characters · at least 80 characters`}
+          hint={coverLetter.length + '/5000 characters · at least 80 characters'}
         />
         <div className="modal-actions">
           <button type="button" className="btn btn-secondary" onClick={onClose} disabled={busy}>

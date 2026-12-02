@@ -115,3 +115,31 @@ Company owners/managers can manage company jobs/applicants. Recruiter members ca
 Admin lists use items plus pagination. Other collections retain their original response keys. Search strings are bounded and escaped; pagination limits remain at most 50. Reports use reasons scam/misleading/discrimination/other and statuses open/reviewing/resolved/dismissed.
 
 Reset and invitation tokens are submitted in POST bodies; link fragments prevent tokens entering normal HTTP URL logs. There is no public file-mail inbox or token-preview endpoint. Invitation URLs are returned only to an authorised inviter and are still restricted to the recipient's email.
+
+# v1.2 API additions and changes
+
+| Method  | Path                                    | Access                           | Behaviour                                                                    |
+| ------- | --------------------------------------- | -------------------------------- | ---------------------------------------------------------------------------- |
+| POST    | /api/files/resume                       | Candidate                        | Multipart single file field; PDF up to 5 MB; set current CV                  |
+| DELETE  | /api/files/resume                       | Candidate                        | Unlink current CV; retain submitted versions                                 |
+| POST    | /api/files/avatar                       | Signed-in                        | Single PNG/JPEG/WebP, up to 3 MB and 20 million pixels; process to WebP      |
+| DELETE  | /api/files/avatar                       | Signed-in                        | Remove current profile photo                                                 |
+| GET     | /api/files/:id                          | Authorised viewer                | Download CV attachment or current photo after access checks                  |
+| PUT     | /api/auth/candidate-profile             | Candidate                        | Replace allowlisted career detail arrays                                     |
+| GET     | /api/people/:id                         | Public for discoverable profiles | Safe public profile including career data; no email/CV                       |
+| GET     | /api/applications/:id/candidate-profile | Job reviewer/admin               | Candidate career/contact details plus submitted application                  |
+| GET     | /api/notifications                      | Signed-in                        | Own paginated inbox; optional unread=true and group=applications/connections |
+| GET     | /api/notifications/count                | Signed-in                        | Own unread count                                                             |
+| GET/PUT | /api/notifications/preferences          | Signed-in                        | applicationEmails and connectionEmails booleans                              |
+| PATCH   | /api/notifications/:id/read             | Recipient                        | Mark own notification read                                                   |
+| POST    | /api/notifications/read-all             | Signed-in                        | Mark own unread notifications read                                           |
+
+Application POST bodies accept coverLetter plus either resumeFileId (the current CV owned by the candidate) or the existing resumeUrl. The server stores the chosen file metadata as an application snapshot. Applying with another user's CV is rejected. Uploaded CVs are never returned by public profile endpoints.
+
+Application status updates accept status and an optional note of at most 1,000 characters. Submitted -> reviewing/shortlisted/rejected; reviewing -> shortlisted/rejected; shortlisted -> hired/rejected. Candidates can withdraw a submitted/reviewing/shortlisted application. Terminal hired/rejected/withdrawn states cannot be changed. Responses add history and allowedStatuses. Actor population exposes names/roles, not credentials.
+
+GET /api/jobs/:id/applicants adds q, skills (up to five comma-separated exact skills, all must match), status, sort=newest/oldest, page and limit. q searches candidate name, email or headline only within that job's applicants. Responses include allTotal and statusCounts in addition to filtered pagination/applications. Company-role checks run before filtering.
+
+Career arrays: education (10), experience (15), projects (12), certifications (15). Dates use YYYY-MM; periods and safe HTTPS links are validated. Public fields remain allowlisted. Profile basics cannot overwrite file references, career details or notification preferences.
+
+A missing/unauthorised file returns 404. Oversized multipart uploads return 413; invalid types/parts return 400. CV access requires ownership or a submitted application using that file and current reviewer access. Profile photos follow active/discoverable, owner, accepted-connection or hiring-reviewer rules.

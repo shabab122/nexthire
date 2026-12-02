@@ -19,6 +19,7 @@ import {
   experienceLevels,
 } from '../lib/validation.js';
 import { assert, escapeRegex } from '../lib/errors.js';
+import { applicationView, applicationStatuses } from '../lib/application-workflow.js';
 
 export const jobsRouter = Router();
 jobsRouter.get('/meta', async (_req, res) => {
@@ -128,14 +129,12 @@ jobsRouter.post('/', requireAuth, requireRole('recruiter'), async (req, res) => 
     featured: false,
     moderationStatus: approved ? 'approved' : 'pending',
   });
-  res
-    .status(201)
-    .json({
-      job,
-      message: approved
-        ? 'Your job is now published.'
-        : 'Job submitted for admin review. Verify your recruiter account to publish directly.',
-    });
+  res.status(201).json({
+    job,
+    message: approved
+      ? 'Your job is now published.'
+      : 'Job submitted for admin review. Verify your recruiter account to publish directly.',
+  });
 });
 jobsRouter.put('/:id', requireAuth, requireRole(['recruiter', 'admin']), async (req, res) => {
   const job = await Job.findOne({ _id: validId(req.params.id), status: { $ne: 'deleted' } });
@@ -195,25 +194,55 @@ jobsRouter.get(
   async (req, res) => {
     const job = await Job.findById(validId(req.params.id));
     assert(job, 404, 'Job not found.');
-    assert(
-      await canManageJob(req.user, job),
-      403,
-      'You can only view applicants for your own jobs.',
-    );
+    assert(await canManageJob(req.user, job), 403, 'You do not have access to this hiring team.');
     const { page, limit, skip } = pagination(req.query, 20);
     const filter = { job: job._id };
-    const [applications, total] = await Promise.all([
+    if (req.query.status) filter.status = validate(z.enum(applicationStatuses), req.query.status);
+    const q = queryText(req.query.q);
+    const skillsText = queryText(req.query.skills, 220);
+    const skills = skillsText
+      .split(',')
+      .map((item) => item.trim())
+      .filter(Boolean);
+    assert(
+      skills.length <= 5 && skills.every((skill) => skill.length <= 40),
+      400,
+      'Use up to five skills, at most 40 characters each.',
+    );
+    if (q || skills.length) {
+      const candidateIds = await Application.distinct('candidate', { job: job._id });
+      const personFilter = { _id: { $in: candidateIds } };
+      if (q) {
+        const pattern = new RegExp(escapeRegex(q), 'i');
+        personFilter.$or = [{ name: pattern }, { email: pattern }, { headline: pattern }];
+      }
+      if (skills.length)
+        personFilter.skills = {
+          $all: skills.map((skill) => new RegExp('^' + escapeRegex(skill) + '$', 'i')),
+        };
+      filter.candidate = { $in: await User.distinct('_id', personFilter) };
+    }
+    const sort = validate(z.enum(['newest', 'oldest']).default('newest'), req.query.sort);
+    const [applications, total, allTotal, counts] = await Promise.all([
       Application.find(filter)
-        .populate('candidate', 'name email headline location skills')
-        .sort({ createdAt: -1 })
+        .populate('candidate', 'name email headline location skills avatarFile')
+        .populate('history.actor', 'name role')
+        .sort({ createdAt: sort === 'oldest' ? 1 : -1, _id: sort === 'oldest' ? 1 : -1 })
         .skip(skip)
         .limit(limit)
         .lean(),
       Application.countDocuments(filter),
+      Application.countDocuments({ job: job._id }),
+      Application.aggregate([
+        { $match: { job: job._id } },
+        { $group: { _id: '$status', count: { $sum: 1 } } },
+      ]),
     ]);
     res.json({
       job,
-      applications,
+      applications: applications.map(applicationView),
+      allTotal,
+      statusCounts: Object.fromEntries(counts.map((item) => [item._id, item.count])),
       pagination: { page, limit, total, pages: Math.ceil(total / limit) },
     });
   },
@@ -238,12 +267,10 @@ jobsRouter.post('/:id/report', requireAuth, async (req, res) => {
     req.body,
   );
   await JobReport.create({ ...data, job: job._id, reporter: req.user._id });
-  res
-    .status(201)
-    .json({
-      message:
-        'Report received. Our administrators will review it. Your identity is not shared with the recruiter.',
-    });
+  res.status(201).json({
+    message:
+      'Report received. Our administrators will review it. Your identity is not shared with the recruiter.',
+  });
 });
 jobsRouter.get('/:id/report', requireAuth, async (req, res) => {
   const report = await JobReport.findOne({ job: validId(req.params.id), reporter: req.user._id })

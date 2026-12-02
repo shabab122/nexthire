@@ -276,12 +276,10 @@ adminRouter.patch('/contacts/:id', replyLimit, async (req, res) => {
         text: reply + '\n\nNextHire Support',
       }));
     } catch {
-      return res
-        .status(502)
-        .json({
-          message:
-            'The reply could not be delivered. Check SMTP settings and try again; no reply was recorded.',
-        });
+      return res.status(502).json({
+        message:
+          'The reply could not be delivered. Check SMTP settings and try again; no reply was recorded.',
+      });
     }
     contact.reply = reply;
     contact.repliedAt = new Date();

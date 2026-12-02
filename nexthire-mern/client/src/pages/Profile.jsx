@@ -1,7 +1,9 @@
 import { useState } from 'react';
+import { Link } from 'react-router-dom';
+import ProfileMedia from '../components/ProfileMedia';
 import { ShieldCheck, Link2, Check } from 'lucide-react';
 import { useAuth } from '../store/auth';
-import { api } from '../lib/api';
+import { api, avatarUrl } from '../lib/api';
 import { usePageTitle } from '../lib/hooks';
 import { notify } from '../store/toast';
 import { PageIntro, Avatar, Input, Textarea, Button, FormError } from '../components/UI';
@@ -67,18 +69,24 @@ export default function Profile() {
         A little about you. A lot of possibility.
       </PageIntro>
       <div className="profile-cover panel">
-        <Avatar name={form.name || user.name} large />
+        <Avatar name={form.name || user.name} src={avatarUrl(user)} large />
         <div>
           <h2>{form.name || user.name}</h2>
           <p>{form.headline || 'Your next chapter starts with your story.'}</p>
           <span className="role-pill">
-            {user.role === 'candidate' ? 'Candidate' : 'Recruiter'} account
+            {user.role === 'candidate'
+              ? 'Candidate'
+              : user.role === 'admin'
+                ? 'Administrator'
+                : 'Recruiter'}{' '}
+            account
           </span>
         </div>
         <span className="profile-cover-art" aria-hidden="true">
           ✳
         </span>
       </div>
+      <ProfileMedia />
       <form className="panel profile-form stack-form" onSubmit={submit}>
         <FormError message={error} />
         <div className="form-section-title">
@@ -183,15 +191,20 @@ export default function Profile() {
               <input
                 type="checkbox"
                 name="discoverable"
+                disabled={user.role === 'admin'}
                 checked={form.discoverable}
                 onChange={change}
               />
-              <span>Make my profile visible in the public community.</span>
+              <span>
+                {user.role === 'admin'
+                  ? 'Administrator accounts are not listed in the public community.'
+                  : 'Make my profile visible in the public community.'}
+              </span>
             </label>
             <p>
-              Public profiles show your name, headline, company, location, bio, skills, and website.
-              Your email and resume stay private. Existing connections are retained if you hide your
-              profile.
+              Public profiles show your photo, name, headline, company, location, bio, skills,
+              website and career details. Your email and resume stay private. Existing connections
+              are retained if you hide your profile.
             </p>
           </div>
         </div>
@@ -207,6 +220,17 @@ export default function Profile() {
           </Button>
         </div>
       </form>
+      {user.role === 'candidate' && (
+        <div className="panel career-profile-cta">
+          <div>
+            <h2>There’s more to your story.</h2>
+            <p>Add your education, work experience, projects and certifications.</p>
+          </div>
+          <Link className="btn btn-primary" to="/dashboard/career">
+            Build your career profile
+          </Link>
+        </div>
+      )}
     </>
   );
 }

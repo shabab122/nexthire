@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { Badge } from '../components/WorkspaceUI';
 import { Link, useNavigate, useLocation, useSearchParams } from 'react-router-dom';
 import { Search, MapPin, UserPlus, Check, Clock3, ExternalLink, Users } from 'lucide-react';
-import { api } from '../lib/api';
+import { api, avatarUrl } from '../lib/api';
 import { useResource, usePageTitle, useSafePage } from '../lib/hooks';
 import { useAuth } from '../store/auth';
 import { notify } from '../store/toast';
@@ -136,14 +136,16 @@ export default function People() {
                 return (
                   <article className="person-card panel" key={person._id}>
                     <div className="person-card-top">
-                      <Avatar name={person.name} large />
+                      <Avatar name={person.name} src={avatarUrl(person)} large />
                       <span
                         className={`person-role ${person.role === 'recruiter' ? 'is-recruiter' : ''}`}
                       >
                         {person.role === 'recruiter' ? 'Hiring talent' : 'Community member'}
                       </span>
                     </div>
-                    <h2>{person.name}</h2>
+                    <h2>
+                      <Link to={'/people/' + person._id}>{person.name}</Link>
+                    </h2>
                     {person.verified && <Badge status="verified">Verified recruiter</Badge>}
                     <p className="person-headline">
                       {person.headline ||
@@ -281,7 +283,7 @@ export function Connections() {
               const person = incoming ? connection.requester : connection.recipient;
               return (
                 <article className="connection-row panel" key={connection._id}>
-                  <Avatar name={person?.name} />
+                  <Avatar name={person?.name} src={avatarUrl(person)} />
                   <div className="connection-person">
                     <h3>{person?.name || 'Community member'}</h3>
                     <p>{person?.headline || person?.company || 'NextHire community'}</p>

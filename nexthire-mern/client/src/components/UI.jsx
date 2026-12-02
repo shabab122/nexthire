@@ -149,12 +149,25 @@ export function FormError({ message }) {
 export function StatusBadge({ status }) {
   return <span className={`status-badge status-${status}`}>{statusLabel(status)}</span>;
 }
-export function Avatar({ name, large = false, company = false }) {
-  return (
-    <span
-      className={`avatar ${colorClass(name)} ${large ? 'avatar-large' : ''} ${company ? 'company-avatar' : ''}`}
-      aria-hidden="true"
-    >
+export function Avatar({ name, large = false, company = false, src }) {
+  const [failed, setFailed] = useState(false);
+  useEffect(() => setFailed(false), [src]);
+  const className =
+    'avatar ' +
+    colorClass(name) +
+    (large ? ' avatar-large' : '') +
+    (company ? ' company-avatar' : '');
+  return src && !failed ? (
+    <img
+      className={className + ' photo-avatar'}
+      src={src}
+      alt={name || 'Profile photo'}
+      loading="lazy"
+      referrerPolicy="no-referrer"
+      onError={() => setFailed(true)}
+    />
+  ) : (
+    <span className={className} aria-hidden="true">
       {initials(name)}
     </span>
   );

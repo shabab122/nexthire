@@ -276,16 +276,14 @@ companiesRouter.post(
       /* The authorized inviter can still securely share the email-scoped link. */
     }
     await audit(req.user, 'team.invited', company._id, email + ' as ' + role);
-    res
-      .status(201)
-      .json({
-        inviteUrl,
-        delivery,
-        message:
-          delivery === 'failed'
-            ? 'Invitation created. Email delivery failed; copy the link to share it.'
-            : 'Invitation created. You can also share the invitation link.',
-      });
+    res.status(201).json({
+      inviteUrl,
+      delivery,
+      message:
+        delivery === 'failed'
+          ? 'Invitation created. Email delivery failed; copy the link to share it.'
+          : 'Invitation created. You can also share the invitation link.',
+    });
   },
 );
 companiesRouter.delete(

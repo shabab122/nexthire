@@ -26,6 +26,10 @@ const [{ connectDatabase }, { seedDemo }, { app }, mongoose] = await Promise.all
 ]);
 await connectDatabase();
 await seedDemo();
+const { migrateApplicationHistory } = await import('../server/src/lib/application-workflow.js');
+await migrateApplicationHistory();
+const { startNotificationWorker } = await import('../server/src/lib/notifications.js');
+const stopNotifications = startNotificationWorker();
 const port = Number(process.env.PORT || 5000);
 const server = app.listen(port, '0.0.0.0', () => {
   console.log(`NextHire demo API running on http://localhost:${port}`);
@@ -48,6 +52,7 @@ const stop = async () => {
   const timer = setTimeout(() => process.exit(1), 10000);
   timer.unref();
   server.close(async () => {
+    await stopNotifications();
     await mongoose.default.disconnect();
     await mongo.stop();
     clearTimeout(timer);

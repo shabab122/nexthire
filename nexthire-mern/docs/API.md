@@ -143,3 +143,42 @@ GET /api/jobs/:id/applicants adds q, skills (up to five comma-separated exact sk
 Career arrays: education (10), experience (15), projects (12), certifications (15). Dates use YYYY-MM; periods and safe HTTPS links are validated. Public fields remain allowlisted. Profile basics cannot overwrite file references, career details or notification preferences.
 
 A missing/unauthorised file returns 404. Oversized multipart uploads return 413; invalid types/parts return 400. CV access requires ownership or a submitted application using that file and current reviewer access. Profile photos follow active/discoverable, owner, accepted-connection or hiring-reviewer rules.
+
+# v1.3 API additions
+
+All mutations use the existing secure session/origin checks. IDs, text, criteria, revisions and roles are validated. Lists default to bounded pagination; private resources recheck current job/team access.
+
+| Method   | Path                               | Access                                   | Contract                                                                                               |
+| -------- | ---------------------------------- | ---------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| GET/POST | /api/hiring/applications/:id/notes | Current job reviewer/admin               | Author-only notes; POST text (1–3000); GET page/limit                                                  |
+| PUT      | /api/hiring/notes/:id              | Author with current review access        | text, revision                                                                                         |
+| DELETE   | /api/hiring/notes/:id              | Author with current review access        | Remove own note                                                                                        |
+| GET      | /api/interviews                    | Candidate/current reviewer/admin         | scope=upcoming/past/all; optional application; page/limit                                              |
+| POST     | /api/interviews                    | Recruiter reviewing the application      | applicationId and schedule fields                                                                      |
+| GET      | /api/interviews/:id                | Invited candidate/current reviewer/admin | Interview, participants, current revision and action history                                           |
+| PATCH    | /api/interviews/:id/respond        | Invited candidate                        | revision, action=accept/decline/request_reschedule; optional note/proposal                             |
+| PATCH    | /api/interviews/:id/schedule       | Current recruiter reviewer               | revision and revised schedule fields; resets status to invited                                         |
+| PATCH    | /api/interviews/:id/close          | Current recruiter reviewer               | revision, action=cancel/complete, note (3–1500)                                                        |
+| GET/POST | /api/messaging                     | Candidate/recruiter                      | Own paginated conversations; POST applicationId creates/reuses a private reviewer thread               |
+| GET      | /api/messaging/:id                 | Participant with current access          | Conversation, blocked/blockedByMe/canSend and own unread count                                         |
+| GET      | /api/messaging/:id/messages        | Participant with current access          | limit (1–50), optional before message ID; oldest-to-newest page and nextBefore                         |
+| POST     | /api/messaging/:id/messages        | Unblocked, available participants        | text (1–4000), clientId UUID; retries with identical content reuse the message                         |
+| POST     | /api/messaging/:id/read            | Participant                              | through message ID from that conversation; advances own read cursor                                    |
+| PATCH    | /api/messaging/:id/block           | Participant                              | blocked boolean; adds/removes only the caller's block                                                  |
+| POST     | /api/messaging/:id/report          | Participant                              | Received messageId, reason, details (10–2000)                                                          |
+| GET      | /api/messaging/reports             | Admin                                    | status=open/resolved/dismissed, page/limit; reported content and participants only                     |
+| PATCH    | /api/messaging/reports/:id         | Admin                                    | status=resolved/dismissed and adminNote (5–1500); open reports only                                    |
+| GET/POST | /api/discovery/saved-searches      | Candidate                                | Own searches (maximum 20); POST name, criteria, enabled                                                |
+| PUT      | /api/discovery/saved-searches/:id  | Owner candidate                          | name, criteria, enabled, revision; resets the future-match cursor                                      |
+| DELETE   | /api/discovery/saved-searches/:id  | Owner candidate                          | Stops future alerts; old in-app notifications remain                                                   |
+| GET      | /api/discovery/recommendations     | Candidate                                | page/limit; jobs with matchedSkills/locationMatch, hasSkillSignals, personalized, basis and pagination |
+
+A schedule contains title (3–120), startAt (ISO timestamp with Z/offset), duration (15–240 minutes), timezone (validated timezone name), mode=video/phone/in_person, location, meetingUrl and instructions (up to 1500). A video meeting requires a safe HTTPS meetingUrl; other modes require location/phone instructions. Times must be five minutes to one year ahead. A proposal contains startAt, timezone and note (5–1500). Concurrent/stale/overlapping changes return 409. Invited/accepted/reschedule_requested reserve the original interval; declined/cancelled/completed close it.
+
+Messaging reports use harassment/scam/inappropriate/other. Administrators cannot use participant endpoints to browse arbitrary conversations. Blocked conversation history remains readable. Removed reviewers lose thread access; the candidate retains history with sending disabled for an unavailable reviewer. Read markers also mark corresponding message notifications read.
+
+Saved criteria use the existing q, location, category, type, workMode, experience, currency, salaryPeriod, featured and sort fields. Empty strings mean no filter. Sort values are newest/deadline/salary; salary sort requires a currency. Unknown fields/operators are rejected. Names are unique per owner ignoring case. Pausing, editing and resuming use PUT with the current revision.
+
+Notifications add interviews, messages and jobs groups. Preferences add interviewEmails, messageEmails and jobAlertEmails. PUT /api/notifications/preferences accepts any subset of the five boolean choices and retains omitted values, including compatibility with the original two-field update body. Notification context stays internal; clients still receive the existing safe notification view.
+
+Interview and job-alert workers enqueue durable notification records, and the existing email worker rechecks state/access/preferences at delivery. See UPGRADE_v1.3.md for timing, persistence and non-transactional delivery boundaries.

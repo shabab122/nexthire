@@ -66,3 +66,9 @@ Production now requires APP_URL (exact HTTPS frontend origin), MAIL_MODE=smtp, M
 Use npm run admin:create to create a new private administrator. Never seed the known demo accounts on a public deployment. Existing private .env/database values should be retained; merge the new variables from the template.
 
 Deployments without SMTP fail configuration validation in production instead of silently writing recovery messages to local files. Test actual inbox delivery with a controlled recipient before public use. This source package has not been deployed to an external account.
+
+## v1.3 activity runtime
+
+Keep the Node/Express API running for automatic interview reminders and saved-search alerts. Normal npm start and local demo startup launch the workers; no additional service credentials or cron provider is required. A stopped/asleep process cannot perform background checks. Chat and notification reads use browser polling.
+
+Include the new hiringnotes, interviews, schedulelocks, conversations, messages, messagereports and savedsearches collections in database backups alongside notifications and GridFS. Preserve the existing .env and SMTP configuration when upgrading. See UPGRADE_v1.3.md for delivery/retry boundaries and first-publication migration.

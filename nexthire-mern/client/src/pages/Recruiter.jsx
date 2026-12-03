@@ -8,6 +8,8 @@ import { Search, SlidersHorizontal } from 'lucide-react';
 import { ApplicantProfile } from './PersonProfile';
 import ApplicationTimeline, { ResumeLink } from '../components/ApplicationTimeline';
 import { notify } from '../store/toast';
+import HiringTools from '../components/HiringTools';
+import { ConversationButton } from './Messages';
 import { dateLabel } from '../lib/format';
 import {
   PageIntro,
@@ -381,6 +383,11 @@ export function Applicants() {
       <PageIntro
         eyebrow="MEET THE POSSIBILITIES"
         title={resource.data?.job.title || 'Job applicants'}
+        action={
+          <Link className="btn btn-secondary btn-sm" to={'/dashboard/jobs/' + id + '/board'}>
+            Open hiring board
+          </Link>
+        }
       >
         {resource.data
           ? resource.data.pagination.total +
@@ -510,6 +517,7 @@ export function Applicants() {
   );
 }
 function ApplicantCard({ application, onUpdated, onProfile }) {
+  const [toolsOpen, setToolsOpen] = useState(false);
   const person = application.candidate;
   const allowed = application.allowedStatuses || [];
   const [status, setStatus] = useState('');
@@ -576,6 +584,11 @@ function ApplicantCard({ application, onUpdated, onProfile }) {
         <button className="btn btn-secondary btn-sm" onClick={onProfile}>
           View full candidate profile
         </button>
+        <button className="btn btn-secondary btn-sm" onClick={() => setToolsOpen(true)}>
+          Private notes & interview
+        </button>
+        <ConversationButton applicationId={application._id} />
+        {toolsOpen && <HiringTools application={application} onClose={() => setToolsOpen(false)} />}
       </div>
       <details className="cover-letter">
         <summary>Read introduction</summary>

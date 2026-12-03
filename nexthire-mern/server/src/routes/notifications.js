@@ -4,6 +4,7 @@ import { Notification } from '../models/Notification.js';
 import { requireAuth } from '../middleware/auth.js';
 import { pagination, validId, validate } from '../lib/validation.js';
 import { assert } from '../lib/errors.js';
+import { notificationPreferenceKeys } from '../lib/notifications.js';
 
 export const notificationsRouter = Router();
 notificationsRouter.use(requireAuth);
@@ -14,18 +15,27 @@ notificationsRouter.get('/count', async (req, res) => {
 });
 notificationsRouter.get('/preferences', (req, res) => {
   res.json({
-    preferences: {
-      applicationEmails: req.user.notificationPreferences?.applicationEmails !== false,
-      connectionEmails: req.user.notificationPreferences?.connectionEmails !== false,
-    },
+    preferences: Object.fromEntries(
+      Object.values(notificationPreferenceKeys).map((key) => [
+        key,
+        req.user.notificationPreferences?.[key] !== false,
+      ]),
+    ),
   });
 });
 notificationsRouter.put('/preferences', async (req, res) => {
   const preferences = validate(
-    z.object({ applicationEmails: z.boolean(), connectionEmails: z.boolean() }),
+    z
+      .object(
+        Object.fromEntries(
+          Object.values(notificationPreferenceKeys).map((key) => [key, z.boolean().optional()]),
+        ),
+      )
+      .strict(),
     req.body,
   );
-  req.user.notificationPreferences = preferences;
+  for (const [key, value] of Object.entries(preferences))
+    req.user.set('notificationPreferences.' + key, value);
   await req.user.save();
   res.json({ preferences, message: 'Email preferences saved. In-app activity remains available.' });
 });
@@ -37,7 +47,10 @@ notificationsRouter.get('/', async (req, res) => {
     filter.readAt = null;
   }
   if (req.query.group)
-    filter.group = validate(z.enum(['applications', 'connections']), req.query.group);
+    filter.group = validate(
+      z.enum(['applications', 'connections', 'interviews', 'messages', 'jobs']),
+      req.query.group,
+    );
   const [notifications, total, unread] = await Promise.all([
     Notification.find(filter)
       .select('title message actionUrl group readAt createdAt')

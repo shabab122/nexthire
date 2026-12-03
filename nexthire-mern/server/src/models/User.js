@@ -88,6 +88,9 @@ const schema = new mongoose.Schema(
     notificationPreferences: {
       applicationEmails: { type: Boolean, default: true },
       connectionEmails: { type: Boolean, default: true },
+      interviewEmails: { type: Boolean, default: true },
+      messageEmails: { type: Boolean, default: true },
+      jobAlertEmails: { type: Boolean, default: true },
     },
     skills: { type: [String], default: [] },
     discoverable: { type: Boolean, default: false },

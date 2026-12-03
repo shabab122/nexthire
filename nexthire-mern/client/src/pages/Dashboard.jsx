@@ -22,7 +22,8 @@ import { useAuth } from '../store/auth';
 import { useResource, usePageTitle, useSafePage } from '../lib/hooks';
 import { api, avatarUrl } from '../lib/api';
 import ApplicationTimeline, { ResumeLink } from '../components/ApplicationTimeline';
-import { Bell, GraduationCap } from 'lucide-react';
+import { Bell, GraduationCap, CalendarDays, MessageCircle, BellRing, Compass } from 'lucide-react';
+import { ConversationButton } from './Messages';
 import { dateLabel, jobIsOpen } from '../lib/format';
 import { notify } from '../store/toast';
 import {
@@ -80,6 +81,26 @@ export function DashboardLayout() {
                 Career details
               </NavLink>
             )}
+            {candidate && (
+              <>
+                <NavLink to="/dashboard/recommendations">
+                  <Compass size={19} />
+                  For you
+                </NavLink>
+                <NavLink to="/dashboard/searches">
+                  <BellRing size={19} />
+                  Saved searches & alerts
+                </NavLink>
+              </>
+            )}
+            <NavLink to="/dashboard/interviews">
+              <CalendarDays size={19} />
+              Interviews
+            </NavLink>
+            <NavLink to="/dashboard/messages">
+              <MessageCircle size={19} />
+              Messages
+            </NavLink>
             <NavLink to="/dashboard/notifications">
               <Bell size={19} />
               Notifications
@@ -292,6 +313,12 @@ export function Applications() {
           <p className="preserve-lines">{details.coverLetter}</p>
           <ResumeLink application={details} />
           <ApplicationTimeline application={details} />
+          <div className="activity-actions">
+            <ConversationButton applicationId={details._id} />
+            <Link className="btn btn-secondary btn-sm" to="/dashboard/interviews">
+              My interviews
+            </Link>
+          </div>
         </Modal>
       )}
     </>

@@ -20,6 +20,7 @@ import {
 } from '../lib/validation.js';
 import { assert, escapeRegex } from '../lib/errors.js';
 import { applicationView, applicationStatuses } from '../lib/application-workflow.js';
+import { buildJobSearch } from '../lib/job-search.js';
 
 export const jobsRouter = Router();
 jobsRouter.get('/meta', async (_req, res) => {
@@ -49,41 +50,7 @@ jobsRouter.get('/meta', async (_req, res) => {
 });
 jobsRouter.get('/', async (req, res) => {
   const { page, limit, skip } = pagination(req.query);
-  const filter = activeJobFilter();
-  const q = queryText(req.query.q),
-    location = queryText(req.query.location);
-  if (q) {
-    const pattern = new RegExp(escapeRegex(q), 'i');
-    filter.$or = [{ title: pattern }, { company: pattern }, { skills: pattern }];
-  }
-  if (location) filter.location = new RegExp(escapeRegex(location), 'i');
-  for (const [field, choices] of Object.entries({
-    category: categories,
-    type: jobTypes,
-    workMode: workModes,
-    experience: experienceLevels,
-  })) {
-    if (req.query[field]) filter[field] = validate(z.enum(choices), req.query[field]);
-  }
-  if (req.query.featured !== undefined)
-    filter.featured = validate(z.enum(['true', 'false']), req.query.featured) === 'true';
-  const sort = validate(z.enum(['newest', 'deadline', 'salary']).default('newest'), req.query.sort);
-  const sorting =
-    sort === 'salary'
-      ? { salaryMax: -1, _id: -1 }
-      : sort === 'deadline'
-        ? { deadline: 1, _id: -1 }
-        : { createdAt: -1, _id: -1 };
-  // A salary sort compares different currencies only when a currency is explicitly chosen.
-  if (req.query.currency)
-    filter.currency = validate(z.enum(['BDT', 'USD', 'EUR', 'GBP']), req.query.currency);
-  if (sort === 'salary') {
-    assert(filter.currency, 400, 'Select a currency before sorting by salary.');
-    filter.salaryPeriod = validate(
-      z.enum(['month', 'year']).default('month'),
-      req.query.salaryPeriod,
-    );
-  }
+  const { filter, sorting } = buildJobSearch(req.query);
   const [jobs, total] = await Promise.all([
     Job.find(filter).sort(sorting).skip(skip).limit(limit).lean(),
     Job.countDocuments(filter),
@@ -154,6 +121,8 @@ jobsRouter.put('/:id', requireAuth, requireRole(['recruiter', 'admin']), async (
     data.moderationStatus =
       author?.recruiterVerification?.status === 'verified' ? 'approved' : 'pending';
     data.moderationNote = '';
+    if (data.moderationStatus === 'approved' && data.status === 'open' && !job.publishedAt)
+      data.publishedAt = new Date();
   }
   const updated = await Job.findOneAndUpdate(
     { _id: job._id, status: { $ne: 'deleted' } },

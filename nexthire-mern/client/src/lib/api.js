@@ -37,7 +37,7 @@ export async function api(path, options = {}) {
   if (
     options.method &&
     options.method !== 'GET' &&
-    ['notifications', 'applications', 'people'].some(
+    ['notifications', 'applications', 'people', 'interviews', 'messaging', 'discovery'].some(
       (prefix) => path === '/' + prefix || path.startsWith('/' + prefix + '/'),
     )
   )

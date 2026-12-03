@@ -1,22 +1,22 @@
 # NextHire — Careers, Companies & Hiring Teams
 
-Version 1.2.0 · React, Zustand, Node.js, Express and MongoDB
+Version 1.3.0 · React, Zustand, Node.js, Express and MongoDB
 
-NextHire connects candidates with jobs and professional contacts, and gives recruiters a company workspace for hiring. This release extends the supplied v1.1 ZIP in place. Email verification remains deferred.
+NextHire connects candidates with jobs and professional contacts, and gives recruiters a company workspace for hiring. This release extends the supplied v1.2 ZIP in place. Email verification remains deferred.
 
 ## What is included
 
-All v1.1 account, admin, company, team, recruiter verification, job moderation, application, saved-job, contact and networking features remain available.
+All v1.2 features remain available, including accounts, admin moderation, company teams, private uploads, career profiles, application history, notifications and applicant filtering.
 
 This release completes the next five planned items:
 
-| Item | Feature                              | Behaviour                                                                                                           |
-| ---- | ------------------------------------ | ------------------------------------------------------------------------------------------------------------------- |
-| 6    | CV and profile photo uploads         | Private PDF CVs, processed profile photos, authenticated downloads and application-specific CV snapshots            |
-| 7    | Detailed candidate profiles          | Education, work experience, projects and certifications; public opt-in profiles and authorised applicant review     |
-| 8    | Application history and rules        | Timestamped transitions, actor names, optional candidate messages, terminal states and concurrent-update protection |
-| 9    | Notification centre and email alerts | Application/connection activity, unread counts, read controls, email preferences and a durable delivery queue       |
-| 10   | Applicant search and filtering       | Search name/headline/email, match skills, filter stage, sort and paginate within an authorised job                  |
+| Item | Feature                        | Behaviour                                                                                           |
+| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------- |
+| 11   | Private notes and hiring board | Author-only review notes and paginated application stages using the existing transition rules       |
+| 12   | Interview scheduling           | Invitations, local times, overlap checks, responses, rescheduling, cancellation and reminders       |
+| 13   | Candidate–recruiter messaging  | Application-scoped private threads, read markers, block/report and admin review                     |
+| 14   | Saved searches and job alerts  | Saved current filters, pause/edit/remove and deduplicated new-job notifications                     |
+| 15   | Job recommendations            | Profile/project skill matching, visible reasons, location ordering and honest fallback/empty states |
 
 New screens match the existing green NextHire interface and responsive dashboard layout. Email verification is not included.
 
@@ -173,7 +173,7 @@ npm test
 npm run build
 ```
 
-The tests use isolated real MongoDB processes, not your normal database. See `docs/TESTING.md`, `docs/VERIFICATION.md` and `docs/API.md`. For this release's details, see docs/UPGRADE_v1.2.md; the previous release notes remain in docs/UPGRADE_v1.1.md. A commit message is included in `COMMIT_MESSAGE.txt`.
+The tests use isolated real MongoDB processes, not your normal database. See `docs/TESTING.md`, `docs/VERIFICATION.md` and `docs/API.md`. For this release's details, see docs/UPGRADE_v1.3.md; previous release notes remain in docs/UPGRADE_v1.1.md and docs/UPGRADE_v1.2.md. A commit message is included in `COMMIT_MESSAGE.txt`.
 
 ## CVs, photos and career profiles
 
@@ -206,10 +206,18 @@ For public use, verify SMTP with a controlled mailbox. Delivery is retried, but 
 
 ## Boundaries
 
-Email verification, private recruiter notes/boards, direct messaging, interview scheduling, saved-search alerts, recommendation systems and payments remain future work. No automated AI hiring decision is implemented.
+Email verification, advanced job search, analytics/reports, production backup/monitoring and optional CV-builder/AI-feedback/paid features remain future work. No automated AI hiring decision is implemented.
 
 PDF uploads are restricted by size and header/end-marker checks and are served as authenticated attachments. This is not comprehensive PDF malware scanning. Archived CV versions are retained for application history; unused-file retention/purging is not automatic. Plan storage retention and malware scanning for an exposed production service.
 
 Rate limits are per server process; a shared limiter is needed for multiple server instances. Search remains bounded regex search. Backup/restore, full accessibility testing, load testing and a penetration audit remain deployment work.
 
 Do not commit private environment settings, local mail messages, personal CVs or node_modules. Install dependencies using the lockfile.
+
+## Hiring activity in v1.3
+
+Open an applicant's **Private notes & interview** tools, or switch to the **Hiring board**. Notes are visible only to their author. Interview invitations, responses and history are available through **Interviews** in both dashboards. **Message** starts an application conversation with an individual reviewer. Participants can block/report; administrators review reports in **Message reports**.
+
+Candidates can **Save this search** while browsing and manage criteria in **Saved searches & alerts**. **For you** shows skill-based recommendations with matching reasons. Existing jobs, applications and CV permissions are retained.
+
+The API process must remain running for automatic activity. Interview/job checks run every 30 seconds; each saved search is checked approximately every minute, with batches of 20 matches. Chat refreshes roughly every 15 seconds while visible. Activity emails reuse the existing SMTP/file configuration and notification preferences. Full permission, timing and persistence details are in docs/UPGRADE_v1.3.md.

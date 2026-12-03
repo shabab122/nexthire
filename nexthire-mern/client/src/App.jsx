@@ -31,6 +31,11 @@ import { AdminLayout, AdminOverview, AdminList } from './pages/Admin';
 import CareerProfile from './pages/CareerProfile';
 import PersonProfile from './pages/PersonProfile';
 import Notifications from './pages/Notifications';
+import HiringBoard from './pages/HiringBoard';
+import Interviews from './pages/Interviews';
+import Messages from './pages/Messages';
+import MessageReports from './pages/MessageReports';
+import { SavedSearches, Recommendations } from './pages/Discovery';
 
 function RequireAuth() {
   const user = useAuth((state) => state.user);
@@ -109,6 +114,7 @@ export default function App() {
                 />
                 <Route path="jobs" element={<AdminList key="jobs" kind="jobs" />} />
                 <Route path="reports" element={<AdminList key="reports" kind="reports" />} />
+                <Route path="message-reports" element={<MessageReports />} />
                 <Route path="contacts" element={<AdminList key="contacts" kind="contacts" />} />
                 <Route path="audit" element={<AdminList key="audit" kind="audit" />} />
                 <Route path="security" element={<SecuritySettings />} />
@@ -123,10 +129,14 @@ export default function App() {
               <Route path="security" element={<SecuritySettings />} />
               <Route path="notifications" element={<Notifications />} />
               <Route path="connections" element={<Connections />} />
+              <Route path="interviews" element={<Interviews />} />
+              <Route path="messages" element={<Messages />} />
               <Route element={<RequireRole role="candidate" />}>
                 <Route path="applications" element={<Applications />} />
                 <Route path="saved" element={<SavedJobs />} />
                 <Route path="career" element={<CareerProfile />} />
+                <Route path="searches" element={<SavedSearches />} />
+                <Route path="recommendations" element={<Recommendations />} />
               </Route>
               <Route element={<RequireRole role="recruiter" />}>
                 <Route path="company" element={<CompanyWorkspace />} />
@@ -136,6 +146,7 @@ export default function App() {
                 <Route path="jobs/new" element={<JobEditor />} />
                 <Route path="jobs/:id/edit" element={<JobEditor />} />
                 <Route path="jobs/:id/applicants" element={<Applicants />} />
+                <Route path="jobs/:id/board" element={<HiringBoard />} />
               </Route>
               <Route path="*" element={<NotFound />} />
             </Route>

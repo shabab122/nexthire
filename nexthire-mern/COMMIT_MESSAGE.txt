@@ -1,9 +1,9 @@
-feat: add candidate uploads, career profiles and application activity
+feat: add hiring boards, interviews, messaging and job discovery
 
-- Add private CV and processed profile photo uploads backed by MongoDB GridFS
-- Add education, experience, projects and certifications
-- Enforce application stages and record candidate-visible status history
-- Add private notifications, email preferences and durable delivery retries
-- Add applicant search, skill/stage filters and pagination
-- Preserve v1.1 features and extend integration coverage
+- Add author-private recruiter notes and stage-based hiring boards
+- Add interview invitations, responses, rescheduling and reminders
+- Add application conversations, unread states, blocking and report moderation
+- Add saved searches and deduplicated new-job alerts
+- Add profile and project skill recommendations with matching reasons
+- Preserve v1.2 features and extend integration coverage
 - Keep email verification deferred

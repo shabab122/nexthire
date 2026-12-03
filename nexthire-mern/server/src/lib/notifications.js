@@ -3,15 +3,90 @@ import { User } from '../models/User.js';
 import { Company } from '../models/Company.js';
 import { env } from '../config/env.js';
 import { sendMail } from './mail.js';
+import { Interview } from '../models/Interview.js';
+import { Application } from '../models/Application.js';
+import { Conversation } from '../models/Conversation.js';
+import { SavedSearch } from '../models/SavedSearch.js';
+import { Job, activeJobFilter } from '../models/Job.js';
+import { canManageJob } from './companies.js';
 
-export async function notifyUsers(recipients, event) {
+export const notificationPreferenceKeys = {
+  applications: 'applicationEmails',
+  connections: 'connectionEmails',
+  interviews: 'interviewEmails',
+  messages: 'messageEmails',
+  jobs: 'jobAlertEmails',
+};
+export async function notificationStillRelevant(notification) {
+  const context = notification.context;
+  if (context?.interview) {
+    const interview = await Interview.findById(context.interview);
+    if (!interview || interview.revision !== context.interviewRevision) return false;
+    if (['invited', 'accepted', 'reschedule_requested'].includes(interview.status)) {
+      const application = await Application.findById(interview.application).select('status');
+      if (!application || !['submitted', 'reviewing', 'shortlisted'].includes(application.status))
+        return false;
+    }
+    if (
+      context.reminder &&
+      (!['invited', 'accepted', 'reschedule_requested'].includes(interview.status) ||
+        interview.startAt <= new Date())
+    )
+      return false;
+    if (String(interview.candidate) !== String(notification.recipient)) {
+      const job = await Job.findById(interview.job);
+      if (
+        !job ||
+        !(await hiringRecipients(job)).map(String).includes(String(notification.recipient))
+      )
+        return false;
+    }
+  }
+  if (context?.conversation) {
+    const conversation = await Conversation.findById(context.conversation);
+    if (
+      !conversation ||
+      conversation.blockedBy.length ||
+      ![conversation.candidate, conversation.recruiter]
+        .map(String)
+        .includes(String(notification.recipient))
+    )
+      return false;
+    const recruiter = await User.findById(conversation.recruiter);
+    const candidate = await User.findById(conversation.candidate).select('status');
+    const job = await Job.findById(conversation.job);
+    if (
+      !job ||
+      !recruiter ||
+      recruiter.status === 'suspended' ||
+      !candidate ||
+      candidate.status === 'suspended' ||
+      !(await canManageJob(recruiter, job))
+    )
+      return false;
+  }
+  if (context?.savedSearch) {
+    const search = await SavedSearch.findById(context.savedSearch);
+    if (
+      !search ||
+      !search.enabled ||
+      search.revision !== context.savedSearchRevision ||
+      String(search.owner) !== String(notification.recipient)
+    )
+      return false;
+    if (!(await Job.exists({ _id: context.job, ...activeJobFilter() }))) return false;
+  }
+  return true;
+}
+
+export async function notifyUsers(recipients, event, { strict = false } = {}) {
   const ids = [...new Set(recipients.filter(Boolean).map(String))];
   try {
     const users = await User.find({ _id: { $in: ids }, status: { $ne: 'suspended' } }).select(
       'notificationPreferences',
     );
     for (const user of users) {
-      const preference = event.group === 'applications' ? 'applicationEmails' : 'connectionEmails';
+      const preference = notificationPreferenceKeys[event.group];
       const emailEnabled = user.notificationPreferences?.[preference] !== false;
       await Notification.updateOne(
         { recipient: user._id, eventKey: event.eventKey },
@@ -29,7 +104,8 @@ export async function notifyUsers(recipients, event) {
         { upsert: true, setDefaultsOnInsert: true },
       );
     }
-  } catch {
+  } catch (error) {
+    if (strict) throw error;
     // A committed application/connection must not be reported as failed due to an alert error.
     console.error('An activity notification could not be queued. The original action was saved.');
   }
@@ -77,12 +153,12 @@ export async function deliverPendingNotifications({ limit = 20, sender = sendMai
     const user = await User.findById(notification.recipient).select(
       'email status notificationPreferences',
     );
-    const preference =
-      notification.group === 'applications' ? 'applicationEmails' : 'connectionEmails';
+    const preference = notificationPreferenceKeys[notification.group];
     if (
       !user ||
       user.status === 'suspended' ||
-      user.notificationPreferences?.[preference] === false
+      user.notificationPreferences?.[preference] === false ||
+      !(await notificationStillRelevant(notification))
     ) {
       await Notification.updateOne(claim, {
         $set: { 'email.status': 'disabled' },

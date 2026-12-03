@@ -150,7 +150,22 @@ adminRouter.patch('/recruiters/:id/verification', async (req, res) => {
   if (status === 'verified')
     await Job.updateMany(
       { recruiter: user._id, moderationStatus: 'pending', status: { $ne: 'deleted' } },
-      { $set: { moderationStatus: 'approved', moderationNote: '' } },
+      [
+        {
+          $set: {
+            moderationStatus: 'approved',
+            moderationNote: '',
+            publishedAt: {
+              $cond: [
+                { $eq: ['$status', 'open'] },
+                { $ifNull: ['$publishedAt', '$$NOW'] },
+                '$publishedAt',
+              ],
+            },
+          },
+        },
+      ],
+      { updatePipeline: true },
     );
   await audit(req.user, 'recruiter.' + status, user._id, note);
   res.json({

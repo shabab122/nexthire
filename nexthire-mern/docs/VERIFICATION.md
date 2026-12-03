@@ -1,32 +1,35 @@
-# Delivery verification — NextHire v1.2.0
+# Delivery verification — NextHire v1.3.0
 
-Verified on 2 December 2026 (Asia/Dhaka) with Node.js 24.22.3 and npm 11.19.1. This package extends the supplied v1.1 ZIP rather than replacing the project.
+Verified on 3 December 2026 (Asia/Dhaka), with Node.js 24.22.3 and npm 11.19.1. This release was developed from the delivered v1.2 source ZIP, preserving its original source paths and technology stack.
 
-| Check                                      | Observed result                                                                                                                               |
-| ------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server, test and utility JavaScript syntax | 45 files checked; passed                                                                                                                      |
-| Real-MongoDB integration tests             | 69 passed; 0 failed; 0 skipped                                                                                                                |
-| React production build                     | Passed                                                                                                                                        |
-| Production dependency audit                | npm audit --omit=dev reported 0 vulnerabilities at this check                                                                                 |
-| Photo processing                           | Real Sharp image decoding and WebP output exercised                                                                                           |
-| Career editor in browser                   | Added a project, saved it through the actual API and reviewed the persisted entry as a recruiter                                              |
-| Notification inbox in browser              | Mark-all-read persisted; unread count displayed 0                                                                                             |
-| Recruiter workspace in browser             | Applicant name search, full candidate review and shortlist update with a message and timeline                                                 |
-| Explicit stage selection                   | All three visible applicant update buttons disabled until a next stage is chosen                                                              |
-| Responsive layout                          | Profile, career editor, inbox and applicants inspected in an actual 390px iframe; document width and content width both 375px after scrollbar |
+| Check                                      | Observed result                                                                                                                                          |
+| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Server, test and utility JavaScript syntax | 60 files checked; passed                                                                                                                                 |
+| Real-MongoDB integration tests             | 111 passed; 0 failed; 0 skipped                                                                                                                          |
+| Prior-version regression coverage          | All 69 previous tests retained and passed                                                                                                                |
+| New feature coverage                       | 42 new integration tests passed                                                                                                                          |
+| React production build                     | Passed; 1,780 modules transformed                                                                                                                        |
+| Production dependency audit                | npm audit --omit=dev reported 0 vulnerabilities at this check                                                                                            |
+| Hiring board in browser                    | All stages and counts loaded; explicit status selection; private note saved through the actual API                                                       |
+| Interview in browser                       | Recruiter sent an invitation; candidate accepted with a message and submitted a different-time request; history reflected each action                    |
+| Messaging in browser                       | Recruiter message and candidate reply persisted; recipient unread count cleared on reading                                                               |
+| Report moderation in browser               | Fictional received message reported; admin reviewed the correct content and saved a resolved decision                                                    |
+| Saved search in browser                    | Current React/Remote filters were retained; saved search appeared in the dashboard; pause/resume worked                                                  |
+| Recommendations in browser                 | Final profile-skill filtering showed relevant Frontend Developer and Full Stack Engineer roles with matching skills                                      |
+| Responsive layout                          | Hiring board, interviews, conversation, saved searches and recommendations checked in a 390px iframe; document/content widths both 375px after scrollbar |
 
-The original 24 portal tests and 22 v1.1 upgrade tests pass alongside 23 new v1.2 tests. Coverage includes GridFS/private CV access, submitted CV versions, invalid/oversized files, image processing/privacy, all career sections and validation, public versus hiring-team profiles, manager permissions, allowed/terminal/concurrent stage transitions, honest legacy history import, combined applicant filtering/pagination, private notifications, read isolation, connection events, email preferences, persisted delivery/retries/atomic claims and access revocation after team removal.
+The original 69 tests cover accounts, password recovery, admin permissions, recruiter verification, company teams, moderation, CV/photo upload, career profiles, application workflow/history, notifications and applicant filtering. New tests exercise author-only notes, board compatibility, interview access/validation/overlap/concurrency/stale changes/responses/reminders, private messaging/retries/read cursors/pagination/blocking/report moderation, saved-search privacy/validation/quota races/new-publication cursors/deduplication/state checks, recommendations/empty/fallback cases, cancellation recovery and revoked-team access.
 
-Browser checks used the actual compiled frontend and Express API with temporary real MongoDB and fictional demo accounts. A separate local test harness supplied those test-account sessions and the narrow viewport. Its helpers, database, screenshots and QA-only routes are not included in the delivered source.
+Browser checks used the real compiled frontend, Express API and temporary real MongoDB, with fictional local demo accounts. A separate test harness supplied test-account sessions and a narrow viewport. No test-only session helpers, runtime databases, screenshots or preview routes are shipped in the source archive. The final recommendation change was rebuilt, retested and reviewed again at desktop and narrow widths.
 
-Email delivery tests use the isolated in-memory transport. No real provider credentials or external SMTP delivery were used for this release. Configure the existing SMTP settings and verify delivery to a controlled mailbox before public use. Email verification remains deferred.
+The normal Node startup and local demo launch the persisted activity/email workers. Browser QA ran the activity worker but did not send external email. Automated delivery checks used the isolated test mail transport. Real SMTP provider delivery was not exercised; verify your configured sender with a controlled mailbox before public use.
 
-These checks cover the tested scenarios; they are not a complete accessibility, penetration, load or distributed-system audit. The dependency audit is a point-in-time registry report. No hosting deployment was performed.
+No live hosting deployment was performed. Email verification remains deferred. These results cover the tested scenarios and are not a complete accessibility, penetration, load or distributed-system audit. The dependency audit is a point-in-time registry report; delivery/retry boundaries are documented in UPGRADE_v1.3.md.
 
 ## Source provenance
 
-Input: nexthire-mern-v1.1.zip
+Input: nexthire-mern-v1.2.zip
 
-Input SHA-256: f92c2f17d1e004f80006baaffd93672cc4c283628088914ba11c4548cbd48e2c
+Input SHA-256: 016ab66bbabc4c8f8e64df77228c24a7d1a45a24b801e3d76349f0e634625881
 
-The archive retains the original source paths and adds the v1.2 implementation, tests and documentation. Dependencies and generated build output are excluded; use the supplied install/build commands.
+The archive retains all 107 original source paths. Locked dependency versions are retained; no new third-party service credentials are required. Generated build output and node_modules are excluded. Run the included install/build commands.

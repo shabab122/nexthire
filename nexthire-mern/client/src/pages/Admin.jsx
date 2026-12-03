@@ -42,6 +42,7 @@ export function AdminLayout() {
     ['/admin/recruiters', 'Recruiter verification', BadgeCheck],
     ['/admin/jobs', 'Job moderation', BriefcaseBusiness],
     ['/admin/reports', 'Job reports', Flag],
+    ['/admin/message-reports', 'Message reports', Flag],
     ['/admin/contacts', 'Support inbox', Mail],
     ['/admin/audit', 'Activity log', ScrollText],
     ['/admin/profile', 'My profile', UserRound],

@@ -4,10 +4,25 @@ const schema = new mongoose.Schema(
   {
     recipient: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true },
     eventKey: { type: String, required: true },
-    group: { type: String, enum: ['applications', 'connections'], required: true },
+    group: {
+      type: String,
+      enum: ['applications', 'connections', 'interviews', 'messages', 'jobs'],
+      required: true,
+    },
     title: { type: String, required: true, maxlength: 180 },
     message: { type: String, required: true, maxlength: 1000 },
     actionUrl: { type: String, required: true, maxlength: 300 },
+    context: {
+      interview: { type: mongoose.Schema.Types.ObjectId, ref: 'Interview' },
+      interviewRevision: Number,
+      reminder: Boolean,
+      conversation: { type: mongoose.Schema.Types.ObjectId, ref: 'Conversation' },
+      message: { type: mongoose.Schema.Types.ObjectId, ref: 'Message' },
+      messageAt: Date,
+      savedSearch: { type: mongoose.Schema.Types.ObjectId, ref: 'SavedSearch' },
+      savedSearchRevision: Number,
+      job: { type: mongoose.Schema.Types.ObjectId, ref: 'Job' },
+    },
     readAt: { type: Date, default: null },
     email: {
       status: {

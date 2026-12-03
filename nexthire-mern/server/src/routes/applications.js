@@ -10,6 +10,7 @@ import { canManageJob } from '../lib/companies.js';
 import { fileCollection } from '../lib/files.js';
 import { applicationView, recruiterTransitions, statusEvent } from '../lib/application-workflow.js';
 import { notifyUsers, hiringRecipients } from '../lib/notifications.js';
+import { cancelApplicationInterviews } from '../lib/interviews.js';
 
 export const applicationsRouter = Router();
 applicationsRouter.use(requireAuth);
@@ -96,12 +97,10 @@ applicationsRouter.post('/:jobId', requireRole('candidate'), async (req, res) =>
     message: 'Your application for ' + job.title + ' at ' + job.company + ' was submitted.',
     actionUrl: '/dashboard/applications',
   });
-  res
-    .status(201)
-    .json({
-      application: applicationView(application),
-      message: 'Application submitted. Track its progress in your dashboard.',
-    });
+  res.status(201).json({
+    application: applicationView(application),
+    message: 'Application submitted. Track its progress in your dashboard.',
+  });
 });
 applicationsRouter.patch('/:id/status', requireRole(['recruiter', 'admin']), async (req, res) => {
   const { status, note } = validate(
@@ -141,6 +140,10 @@ applicationsRouter.patch('/:id/status', requireRole(['recruiter', 'admin']), asy
     message: 'Your application for ' + job.title + ' at ' + job.company + ' is now ' + status + '.',
     actionUrl: '/dashboard/applications',
   });
+  if (['rejected', 'hired'].includes(status))
+    await cancelApplicationInterviews(application._id, req.user).catch(() =>
+      console.error('Application saved; interview cleanup will need retry.'),
+    );
   res.json({ application: applicationView(updated), message: 'Application status updated.' });
 });
 applicationsRouter.patch('/:id/withdraw', requireRole('candidate'), async (req, res) => {
@@ -176,5 +179,8 @@ applicationsRouter.patch('/:id/withdraw', requireRole('candidate'), async (req, 
       message: req.user.name + ' withdrew their application for ' + job.title + '.',
       actionUrl: '/dashboard/jobs/' + job._id + '/applicants',
     });
+  await cancelApplicationInterviews(application._id, req.user).catch(() =>
+    console.error('Withdrawal saved; interview cleanup will need retry.'),
+  );
   res.json({ application: applicationView(updated), message: 'Application withdrawn.' });
 });

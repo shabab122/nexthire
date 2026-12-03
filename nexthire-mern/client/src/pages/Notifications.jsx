@@ -48,7 +48,7 @@ export default function Notifications() {
           </button>
         }
       >
-        Your applications and connections, all caught up in one place.
+        Your applications, interviews, messages, job alerts and connections in one place.
       </PageIntro>
       {settings && (
         <Resource resource={preferences}>
@@ -78,6 +78,9 @@ export default function Notifications() {
             { value: '', label: 'Everything' },
             { value: 'applications', label: 'Applications' },
             { value: 'connections', label: 'Connections' },
+            { value: 'interviews', label: 'Interviews' },
+            { value: 'messages', label: 'Messages' },
+            { value: 'jobs', label: 'Job alerts' },
           ]}
         />
         <Button
@@ -211,6 +214,20 @@ function EmailPreferences({ preferences }) {
         />
         Connection requests and acceptances
       </label>
+      {[
+        ['interviewEmails', 'Interview invitations, responses and reminders'],
+        ['messageEmails', 'New conversation messages'],
+        ['jobAlertEmails', 'New matches for saved job searches'],
+      ].map(([key, label]) => (
+        <label className="checkbox-label" key={key}>
+          <input
+            type="checkbox"
+            checked={form[key] !== false}
+            onChange={(event) => setForm({ ...form, [key]: event.target.checked })}
+          />
+          {label}
+        </label>
+      ))}
       <Button className="btn-primary btn-sm" type="submit" loading={action.busy}>
         Save email preferences
       </Button>

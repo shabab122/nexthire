@@ -11,6 +11,7 @@ import {
   Select,
 } from '../components/UI';
 import JobCard from '../components/JobCard';
+import { SaveSearchButton } from './Discovery';
 
 const categories = [
   'Engineering',
@@ -56,7 +57,11 @@ export default function Jobs() {
     <div className="page-shell">
       <section className="jobs-banner">
         <div className="container">
-          <PageIntro eyebrow="FIND YOUR NEXT CHAPTER" title="Good work is out there.">
+          <PageIntro
+            eyebrow="FIND YOUR NEXT CHAPTER"
+            title="Good work is out there."
+            action={<SaveSearchButton params={params} />}
+          >
             Let’s find the opportunity that feels right for you.
           </PageIntro>
           <form className="browse-search" onSubmit={search}>

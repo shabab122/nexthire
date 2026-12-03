@@ -1,4 +1,4 @@
-# Testing NextHire v1.2.0
+# Testing NextHire v1.3.0
 
 Run from the project root:
 
@@ -40,3 +40,9 @@ For production SMTP, send to a controlled mailbox using your actual provider and
 The v1.1 suite remains and a new real-MongoDB suite covers GridFS uploads/downloads, fake/oversized files, private CV permissions, submitted CV version retention, photo processing/discovery, career validation and field protection, safe public profiles, authorised applicant profiles, status transition history/terminal states/concurrency, legacy history import, combined applicant search/filter/pagination, notification recipients/read privacy/preferences, persisted email delivery/retry/claims, and loss of file/profile access after team removal.
 
 Browser review uses isolated fictional data and test-session setup outside the shipped source. It exercises the actual built client and API. See VERIFICATION.md for observed checks and limits.
+
+## v1.3 automated coverage
+
+The prior 69 tests remain. The new suite adds 42 real-MongoDB cases: author-only note privacy/revisions/removal, board counts and transition compatibility, interview validation/access/overlap/concurrent invitations, acceptance and stale responses, time requests/re-invitations, cancellation/decline/completion, reminder idempotence and stale delivery suppression, backward-compatible preferences, application-scoped conversation permissions/idempotence, plain-text messaging and retry references, unread/read isolation and equal-time cursors, history pagination, both-party blocks, private message reports/admin decisions/audit, saved-search validation/privacy/quota races/cursors/deduplication, pause/resume/visibility/deletion, first-publication migration, skill/project recommendations and empty/fallback/pagination cases, final-stage cancellation recovery, candidate withdrawal and revoked team access.
+
+The browser review uses fictional local test accounts. Manual checks should cover a saved private note, invitation and response, received/sent message, report review, current-filter saved search, recommendation reasons, and the new screens at narrow widths. See VERIFICATION.md for the actual delivery checks.

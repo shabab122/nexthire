@@ -21,6 +21,7 @@ const schema = new mongoose.Schema(
     skills: [String],
     deadline: { type: Date, required: true },
     featured: { type: Boolean, default: false },
+    publishedAt: Date,
     status: { type: String, enum: ['open', 'closed', 'deleted'], default: 'open' },
     demoSeedKey: { type: String, unique: true, sparse: true, select: false },
     recruiter: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -36,6 +37,11 @@ const schema = new mongoose.Schema(
 );
 schema.index({ status: 1, featured: -1, createdAt: -1 });
 schema.index({ status: 1, category: 1, deadline: 1 });
+schema.index({ status: 1, moderationStatus: 1, publishedAt: 1, _id: 1 });
+schema.pre('save', async function () {
+  if (this.moderationStatus === 'approved' && this.status === 'open' && !this.publishedAt)
+    this.publishedAt = new Date();
+});
 export const Job = mongoose.model('Job', schema);
 export function activeJobFilter() {
   const today = new Date();

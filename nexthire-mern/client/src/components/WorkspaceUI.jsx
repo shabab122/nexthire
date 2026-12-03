@@ -86,7 +86,7 @@ export function useAction() {
     setError('');
     try {
       const result = await task();
-      if (result?.message) notify(result.message);
+      if (typeof result?.message === 'string') notify(result.message);
       await complete?.(result);
       return result;
     } catch (failure) {

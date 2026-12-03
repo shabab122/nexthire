@@ -5,11 +5,15 @@ import { connectDatabase } from './config/db.js';
 import { migrateLegacyCompanies } from './lib/companies.js';
 import { migrateApplicationHistory } from './lib/application-workflow.js';
 import { startNotificationWorker } from './lib/notifications.js';
+import { startActivityWorker } from './lib/activity-worker.js';
+import { migratePublishedDates } from './lib/discovery.js';
 
 try {
   await connectDatabase();
   await migrateLegacyCompanies();
   await migrateApplicationHistory();
+  await migratePublishedDates();
+  const stopActivity = startActivityWorker();
   const stopNotifications = startNotificationWorker();
   const server = app.listen(env.port, '0.0.0.0', () =>
     console.log(`NextHire API: http://localhost:${env.port} | MongoDB connected`),
@@ -25,6 +29,7 @@ try {
     const timer = setTimeout(() => process.exit(1), 10000);
     timer.unref();
     server.close(async () => {
+      await stopActivity();
       await stopNotifications();
       await mongoose.disconnect();
       clearTimeout(timer);

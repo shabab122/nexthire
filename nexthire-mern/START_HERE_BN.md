@@ -1,4 +1,4 @@
-# NextHire v1.2 চালু করার নিয়ম
+# NextHire v1.3 চালু করার নিয়ম
 
 Node.js 24 LTS ব্যবহার করো। জিপ extract করে nexthire-mern ফোল্ডারে terminal খুলো। আগের private .env ও database থাকলে সেগুলো সংরক্ষণ করো। নতুন জিপে কোনো real .env বা node_modules রাখা হয়নি।
 
@@ -53,3 +53,17 @@ Real inbox-এ email পাঠাতে নিজের SMTP provider-এর set
 7. বাস্তব email-এর জন্য আগের SMTP settings দরকার। Local file mode-এ npm run mail:inbox দিয়ে messages দেখবে।
 
 CV MongoDB-তে private থাকে। পুরোনো application-এ পাঠানো CV, profile-এর CV পরে বদলালেও বদলায় না। Email verification এখনো যোগ করা হয়নি। নিজের database ও .env আগের মতোই রাখবে; database reset করতে হবে না।
+
+## v1.3-এর নতুন ফিচার: ১১–১৫
+
+1. Recruiter → My job posts → Applicants → Open hiring board। প্রতিটি stage আলাদা থাকবে; পুরোনো status পরিবর্তনের নিয়মই চলবে।
+2. Candidate card-এর Private notes & interview খুলে নোট লিখবে। এই নোট শুধু তুমি দেখবে; candidate বা অন্য recruiter দেখবে না।
+3. একই tools-এর Interviews tab থেকে তারিখ, সময়, meeting link/location দিয়ে invitation পাঠাবে। সময় তোমার device-এর timezone অনুযায়ী। একই candidate বা organiser-এর সময়ের সংঘর্ষ হলে অন্য সময় নিতে হবে।
+4. Candidate → Interviews থেকে accept, decline বা নতুন সময় চাইতে পারবে। Recruiter revised invitation পাঠালে আবার accept করতে হবে। Notifications-এ update ও reminder থাকবে।
+5. Applicant card বা My applications-এর View application থেকে Message চাপো। Messages-এ reply, read status, block/unblock ও received message report করা যাবে। Admin → Message reports থেকে review করবে।
+6. Find a job-এ filter বসিয়ে Save this search চাপো। Saved searches & alerts থেকে edit, pause/resume ও remove করা যাবে। নতুন মিলে যাওয়া চাকরির alert Notifications-এ আসবে।
+7. Candidate dashboard-এর For you-তে profile skills ও project technologies অনুযায়ী চাকরি দেখবে। আগে apply করা বা বন্ধ/expired চাকরি সেখানে থাকবে না। Skill match না থাকলে সেটা পরিষ্কারভাবে দেখাবে।
+
+Email verification এখনো পিছিয়ে রাখা হয়েছে। নতুন email alerts-এর জন্য আগের SMTP settings ব্যবহার করবে। Reminders ও job alerts স্বয়ংক্রিয়ভাবে চালাতে API process চালু রাখতে হবে। আলাদা কোনো API key লাগে না।
+
+আগের installation থেকে upgrade করলে database ও private .env রাখবে। নতুন folder-এ npm ci এবং npm run build চালিয়ে আগের মতো npm start বা npm run dev ব্যবহার করবে। Database reset করার প্রয়োজন নেই। বিস্তারিত docs/UPGRADE_v1.3.md-এ আছে।

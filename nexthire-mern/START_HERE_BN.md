@@ -1,4 +1,4 @@
-# NextHire v1.3 চালু করার নিয়ম
+# NextHire v1.4 চালু করার নিয়ম
 
 Node.js 24 LTS ব্যবহার করো। জিপ extract করে nexthire-mern ফোল্ডারে terminal খুলো। আগের private .env ও database থাকলে সেগুলো সংরক্ষণ করো। নতুন জিপে কোনো real .env বা node_modules রাখা হয়নি।
 
@@ -14,7 +14,7 @@ npm ci
 npm run setup
 ```
 
-এটি নতুন server/.env তৈরি করবে; আগেরটি থাকলে বদলাবে না।
+এটি নতুন server/.env ও random private keys তৈরি করবে। আগের settings ও valid backup key রাখবে; backup key না থাকলে বা blank থাকলে সেটি একবার যোগ করবে। এই key হারালে encrypted backup restore করা যাবে না।
 
 ```bash
 npm run dev:demo
@@ -40,7 +40,7 @@ npm run dev:demo
 - নতুন unverified recruiter-এর job admin review-এর আগে public হবে না।
 - Job details page থেকে সন্দেহজনক চাকরি report করা যাবে।
 
-Real inbox-এ email পাঠাতে নিজের SMTP provider-এর settings server/.env-এ বসাতে হবে। এখানে password বা API key পাঠানোর প্রয়োজন নেই। SMTP setup ও production চালানোর বিস্তারিত README.md-এ আছে। Email verification এই ভার্সনে যোগ করা হয়নি।
+Real inbox-এ email পাঠাতে নিজের SMTP provider-এর settings server/.env-এ বসাতে হবে। এখানে password বা API key পাঠানোর প্রয়োজন নেই। SMTP setup ও production চালানোর বিস্তারিত README.md-এ আছে। Email verification এখন Email verification পেজে আছে।
 
 ## v1.2-এর নতুন ফিচার পরীক্ষা
 
@@ -52,7 +52,7 @@ Real inbox-এ email পাঠাতে নিজের SMTP provider-এর set
 6. Header-এর bell বা Notifications পেজে application ও connection updates দেখো; mark read ও email preferences-ও আছে।
 7. বাস্তব email-এর জন্য আগের SMTP settings দরকার। Local file mode-এ npm run mail:inbox দিয়ে messages দেখবে।
 
-CV MongoDB-তে private থাকে। পুরোনো application-এ পাঠানো CV, profile-এর CV পরে বদলালেও বদলায় না। Email verification এখনো যোগ করা হয়নি। নিজের database ও .env আগের মতোই রাখবে; database reset করতে হবে না।
+CV MongoDB-তে private থাকে। পুরোনো application-এ পাঠানো CV, profile-এর CV পরে বদলালেও বদলায় না। নতুন account email verify করতে পারবে; পুরোনো account-এর access থাকবে। নিজের database ও .env আগের মতোই রাখবে; database reset করতে হবে না।
 
 ## v1.3-এর নতুন ফিচার: ১১–১৫
 
@@ -64,6 +64,19 @@ CV MongoDB-তে private থাকে। পুরোনো application-এ প
 6. Find a job-এ filter বসিয়ে Save this search চাপো। Saved searches & alerts থেকে edit, pause/resume ও remove করা যাবে। নতুন মিলে যাওয়া চাকরির alert Notifications-এ আসবে।
 7. Candidate dashboard-এর For you-তে profile skills ও project technologies অনুযায়ী চাকরি দেখবে। আগে apply করা বা বন্ধ/expired চাকরি সেখানে থাকবে না। Skill match না থাকলে সেটা পরিষ্কারভাবে দেখাবে।
 
-Email verification এখনো পিছিয়ে রাখা হয়েছে। নতুন email alerts-এর জন্য আগের SMTP settings ব্যবহার করবে। Reminders ও job alerts স্বয়ংক্রিয়ভাবে চালাতে API process চালু রাখতে হবে। আলাদা কোনো API key লাগে না।
+v1.4-এ Email verification-ও যোগ হয়েছে। নতুন email alerts-এর জন্য আগের SMTP settings ব্যবহার করবে। Reminders ও job alerts স্বয়ংক্রিয়ভাবে চালাতে API process চালু রাখতে হবে। আলাদা কোনো API key লাগে না।
 
 আগের installation থেকে upgrade করলে database ও private .env রাখবে। নতুন folder-এ npm ci এবং npm run build চালিয়ে আগের মতো npm start বা npm run dev ব্যবহার করবে। Database reset করার প্রয়োজন নেই। বিস্তারিত docs/UPGRADE_v1.3.md-এ আছে।
+
+
+## v1.4-এর নতুন ফিচার
+
+1. **Find a job → Advanced filters:** salary-এর currency আগে বেছে নাও, তারপর minimum/maximum ও month/year দাও। Skills comma দিয়ে লিখবে; সবগুলো exact skill মিলতে হবে। Posting date ও Indexed words-ও আছে। Save this search দিয়ে একই filters-এর job alert রাখা যায়।
+2. **Recruiter → Analytics & reports:** date/company অনুযায়ী views, applications, stages ও CSV export। Report-এর সময় UTC; views আনুমানিক daily viewers এবং 90 দিন থাকে। Admin-এর Analytics পেজে সব অনুমোদিত scope দেখা যায়।
+3. **Candidate → CV builder & feedback:** profile import করে আলাদা CV draft বানাও, Save CV draft চাপো, PDF download করো। Use saved PDF for applications চাপলে পরের application-এ এই CV যাবে; আগের application-এর CV বদলাবে না। বাংলা ও ইংরেজি PDF fonts দেওয়া আছে।
+4. **CV review:** Basic checklist সবসময় চলে। নিজের server-এ Ollama চালু করে model pull করার পরে Use local Ollama AI বেছে নিলে AI review আসবে। Ollama না চললে Basic checklist বলে দেখাবে। Install ও configuration docs/BILLING_AI.md-এ দেওয়া আছে।
+5. **Recruiter → Company billing:** local demo-তে fake checkout দিয়ে promotion/30-day Recruiter Pro pass পরীক্ষা করা যায়; টাকা কাটবে না। Owner/manager billing চালাবে। Pro pass-এ 3টি promotion credit থাকে, manual renewal লাগে। Real SSLCOMMERZ payment-এর জন্য নিজের merchant credentials ও verified email দরকার। এখানে কোনো password/key পাঠাবে না।
+6. **Admin → Operations & recovery:** বর্তমান password confirm করে encrypted backup তৈরি/download/verify ও schedule করো। Backup থেকে recovery শুধু নতুন empty database-এ CLI দিয়ে হবে; existing database overwrite করা যাবে না। আগে docs/OPERATIONS.md পড়বে।
+7. **Email verification:** নতুন registration-এর mail বা Email verification → Send verification email খুলো। Link-এর পেজে Verify my email চাপবে। Link 24 ঘণ্টা চলে ও একবার ব্যবহার হয়; resend-এর মাঝে 1 মিনিট লাগে। Local mail দেখতে npm run mail:inbox; বাস্তব mail-এর জন্য নিজের SMTP settings।
+
+নিজের পুরোনো database, CV files ও .env রেখে upgrade করবে। npm ci → npm run setup → npm run check → npm test → npm run build চালিয়ে আগের মতো project চালু করবে। Public server-এ NODE_ENV=production, BILLING_MODE=off অথবা নিজের SSLCOMMERZ mode, HTTPS origins, SMTP এবং persistent backup disk configure করবে। বিস্তারিত docs/UPGRADE_v1.4.md-এ আছে।

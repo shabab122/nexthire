@@ -18,6 +18,7 @@ import {
   Pagination,
 } from '../components/UI';
 import JobCard from '../components/JobCard';
+import { AdvancedCriteriaFields, advancedDefaults } from '../components/AdvancedSearch';
 
 const defaultCriteria = {
   q: '',
@@ -30,6 +31,7 @@ const defaultCriteria = {
   salaryPeriod: 'month',
   featured: '',
   sort: 'newest',
+  ...advancedDefaults,
 };
 function currentCriteria(params) {
   return Object.fromEntries(
@@ -56,7 +58,7 @@ export function SaveSearchButton({ params }) {
 }
 function SavedSearchForm({ search, criteria = defaultCriteria, onSaved }) {
   const [name, setName] = useState(search?.name || '');
-  const [filters, setFilters] = useState(search?.criteria || criteria);
+  const [filters, setFilters] = useState({ ...defaultCriteria, ...(search?.criteria || criteria) });
   const [enabled, setEnabled] = useState(search?.enabled ?? true);
   const action = useAction();
   const options = (label, choices) => [{ value: '', label }, ...choices];
@@ -64,7 +66,17 @@ function SavedSearchForm({ search, criteria = defaultCriteria, onSaved }) {
     setFilters((previous) => ({
       ...previous,
       [key]: value,
-      ...(key === 'currency' && !value && previous.sort === 'salary' ? { sort: 'newest' } : {}),
+      ...(key === 'currency' && !value
+        ? {
+            salaryMin: '',
+            salaryMax: '',
+            ...(previous.sort === 'salary' ? { sort: 'newest' } : {}),
+          }
+        : {}),
+      ...(((key === 'searchMode' && value !== 'indexed') || (key === 'q' && !value.trim())) &&
+      previous.sort === 'relevance'
+        ? { sort: 'newest' }
+        : {}),
     }));
   return (
     <form
@@ -152,18 +164,16 @@ function SavedSearchForm({ search, criteria = defaultCriteria, onSaved }) {
           options={options('Any currency', ['BDT', 'USD', 'EUR', 'GBP'])}
           onChange={(event) => update('currency', event.target.value)}
         />
-        <Select
-          label="Salary period for sorting"
-          value={filters.salaryPeriod}
-          options={['month', 'year']}
-          onChange={(event) => update('salaryPeriod', event.target.value)}
-        />
+        <AdvancedCriteriaFields value={filters} onChange={update} />
         <Select
           label="Sort matches"
           value={filters.sort}
           options={[
             { value: 'newest', label: 'Newest first' },
             { value: 'deadline', label: 'Deadline soonest' },
+            ...(filters.searchMode === 'indexed' && filters.q
+              ? [{ value: 'relevance', label: 'Keyword relevance' }]
+              : []),
             ...(filters.currency ? [{ value: 'salary', label: 'Highest salary' }] : []),
           ]}
           onChange={(event) => update('sort', event.target.value)}

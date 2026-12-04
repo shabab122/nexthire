@@ -1,0 +1,696 @@
+{
+  "version": "1.4.0",
+  "basedOn": "nexthire-mern-v1.3.zip",
+  "sourceSha256": "0e4ed534a4925d86bd571e9d97bde380472f9d27d8354557304f34fbb22e87e7",
+  "verification": {
+    "automatedTests": 172,
+    "passed": 172,
+    "failed": 0,
+    "skipped": 0,
+    "syntaxFiles": 83,
+    "productionBuild": "passed",
+    "productionDependencyAudit": 0
+  },
+  "files": [
+    {
+      "path": ".github/workflows/ci.yml",
+      "sha256": "6a57a0469ad837ad5fc19b8d508d25d3bf09b95799582c1084276fc09c7b9335"
+    },
+    {
+      "path": ".gitignore",
+      "sha256": "ffc9c6e441b126c74de53c0269a71f2e3493c591f29cf7dabc1dc10056caea00"
+    },
+    {
+      "path": ".nvmrc",
+      "sha256": "68ca3fba3b7e864770cb61aeb306d4bd4354b68ab4dd38450860c5d823e42a53"
+    },
+    {
+      "path": ".prettierignore",
+      "sha256": "6f4a0509b27f75758c094cbc2f76f4b8dcd95bd7825e3a2864128d0fb089b1e5"
+    },
+    {
+      "path": ".prettierrc.json",
+      "sha256": "85378d4d734cb7d35641c44ffdf322fe0bc76a3b12841927f20aa5f0eba12695"
+    },
+    {
+      "path": "COMMIT_MESSAGE.txt",
+      "sha256": "f54661697325b8ed42c08b794cc5cc84d1c44f3e5a39b3ee8d751b0433bef115"
+    },
+    {
+      "path": "README.md",
+      "sha256": "758262d312544d3ddb0d3507e4e561efe0e868ccd1d5b0b5c33ce1ba65b19ab0"
+    },
+    {
+      "path": "START_HERE_BN.md",
+      "sha256": "ccaad7b24f26f36718d6072a0aa73df679e6bbdb5eb89f9eeed163fc1bfdd88b"
+    },
+    {
+      "path": "client/.env.example",
+      "sha256": "e815e5c68bb06df89e9bff67a51a12a6734413566404fa2b40154a6ece643827"
+    },
+    {
+      "path": "client/index.html",
+      "sha256": "48d4ae6edaf4902eb568face230c541f8c7a8840e524f9fdb732db7ad9e60d44"
+    },
+    {
+      "path": "client/package.json",
+      "sha256": "023156a2206e657db0305122ad44d19a22d783767fb6e139728ca14fd3176d4b"
+    },
+    {
+      "path": "client/public/favicon.svg",
+      "sha256": "f6e6cdeda9fff629b2dd5457ec017a734a236d3543cb73749d80cc878204f86d"
+    },
+    {
+      "path": "client/src/App.jsx",
+      "sha256": "7e982fd4ad1974f3ab8af3e1423ad004ec6ff960b1b878bccb2198a60bf22842"
+    },
+    {
+      "path": "client/src/activity.css",
+      "sha256": "7aca51ec51280344df4bf670dbaa1f82d0a683fbffa3c9178472b9beffc202b4"
+    },
+    {
+      "path": "client/src/career.css",
+      "sha256": "2b251aca910ea28c66f76cb9a9a4da61a4e2457640388dbb40c81e4de4fd897f"
+    },
+    {
+      "path": "client/src/components/AdvancedSearch.jsx",
+      "sha256": "51e75a7644a1b78ab7085e1c13bb41dcd29a5b745d95156145d70c132a5c668b"
+    },
+    {
+      "path": "client/src/components/ApplicationTimeline.jsx",
+      "sha256": "65a9e6fb40075e3eeba4e10a51932096b96fc2b5f20bbb41045f05d5a6b2837a"
+    },
+    {
+      "path": "client/src/components/HiringTools.jsx",
+      "sha256": "d2a919b8992773fe53cde8023b069c688fd2d443d6bc70086c2de275a1a1fe35"
+    },
+    {
+      "path": "client/src/components/JobCard.jsx",
+      "sha256": "b9c7e62c45f0d9f2284d52d51dcfafd917f211b3e77a25348d42a7d9137438f9"
+    },
+    {
+      "path": "client/src/components/JobReport.jsx",
+      "sha256": "d4a8a3c27cd63bb61769c04ae724accaa44a74493aa51377a739a8b6f5d95895"
+    },
+    {
+      "path": "client/src/components/Layout.jsx",
+      "sha256": "1ce567fd8a9e464915070f9448b71508cb34be7721370292eb2b2dfd48768575"
+    },
+    {
+      "path": "client/src/components/NotificationBell.jsx",
+      "sha256": "6921957f369b673c0f929dd685039cb8310ff6088ea2631e6497fb0d03cffcbc"
+    },
+    {
+      "path": "client/src/components/ProfileMedia.jsx",
+      "sha256": "088a0dc1d1c649f5b1a0767910187b4737cfea6259016a04badfebc3000c82b0"
+    },
+    {
+      "path": "client/src/components/UI.jsx",
+      "sha256": "acd1e41e694f9ecdadb4d5a1f6f1a6c1d0e2321874a60d38a67e6b270a266f2c"
+    },
+    {
+      "path": "client/src/components/WorkspaceUI.jsx",
+      "sha256": "420186f11e2d4b9e5cd922585a20c8c835ec2775a2e22c435bb6a31b871795d8"
+    },
+    {
+      "path": "client/src/growth.css",
+      "sha256": "08d5c46fffd3b2cd6547dab97f7dae6fa69513be6e23cf57ae9f4617336ce651"
+    },
+    {
+      "path": "client/src/lib/activity-hooks.js",
+      "sha256": "96e176e5eec26e40ee30db278bf28ff7663031530c3481fbf262770fd32fc056"
+    },
+    {
+      "path": "client/src/lib/api.js",
+      "sha256": "d8dec2fee308ecb72f2ffdfbce124545746cf8501104528cae0486bdbfb60cac"
+    },
+    {
+      "path": "client/src/lib/format.js",
+      "sha256": "3e7efc53d1e6cfc76662ff683e5062a510f39885119a56b5e5504ff14fd473b3"
+    },
+    {
+      "path": "client/src/lib/hooks.js",
+      "sha256": "245897c816586323546446b7c325928ed889a3ac7ee2fa279c2d73e55380bc26"
+    },
+    {
+      "path": "client/src/main.jsx",
+      "sha256": "b1e392bbafd812898f302af0d66eed438af04d605e39bae8d6cb302d2bc4992b"
+    },
+    {
+      "path": "client/src/pages/Admin.jsx",
+      "sha256": "4197f9d6bab698b351b3c79828726df582f168c7eb1b5c6277bf7b861f2284a4"
+    },
+    {
+      "path": "client/src/pages/Auth.jsx",
+      "sha256": "b7bb2de42162740985787dd4fe23ec0605cc3c6830271435dd4456e797003967"
+    },
+    {
+      "path": "client/src/pages/Billing.jsx",
+      "sha256": "2077336186aafab9b5e4574547650d111ae1b8fc9e92667c9003db1a52c6ac53"
+    },
+    {
+      "path": "client/src/pages/CareerProfile.jsx",
+      "sha256": "f6538f099547bf5f58ca86a08495f47686cb53c98250ee71081ade1a59d40394"
+    },
+    {
+      "path": "client/src/pages/Companies.jsx",
+      "sha256": "133e234586c2a95a6d47eb4830375f768e6929028c32d97b4901163f112aee4c"
+    },
+    {
+      "path": "client/src/pages/Contact.jsx",
+      "sha256": "e8aebfd8203123bdf503770ab2ca7db2ad1c9d65cba90395ffec6e3c2a7e5219"
+    },
+    {
+      "path": "client/src/pages/CvBuilder.jsx",
+      "sha256": "292b43d67010a4d11745b85c0bd529b34cd521a7fa6c5f8691066b08c3c16ded"
+    },
+    {
+      "path": "client/src/pages/Dashboard.jsx",
+      "sha256": "d079237b253818f63388ee1ceb2c463b5cc865a829941b665f2356e6126c3c84"
+    },
+    {
+      "path": "client/src/pages/Discovery.jsx",
+      "sha256": "cdc4dfb013346600efb8fe809f2936decbac0830aaa4f94eeb9fd4754f596b63"
+    },
+    {
+      "path": "client/src/pages/EmailVerification.jsx",
+      "sha256": "9e9c0d916e6e6a10677bea5103b55e4dba79ccf765930e19b84a87a70a2f8d84"
+    },
+    {
+      "path": "client/src/pages/HiringBoard.jsx",
+      "sha256": "24c07e596c91dcd703f4abef52991f5c7a9e35a9f7f21bc5c70670c148a53ca1"
+    },
+    {
+      "path": "client/src/pages/Home.jsx",
+      "sha256": "fde20710176d1e3bf019592e29c501d2ea3b646e0fafa1721a31fdbe00eb05e6"
+    },
+    {
+      "path": "client/src/pages/Interviews.jsx",
+      "sha256": "89d3712ed2e4a33d742f27e6ed7758cb7af0bb526e89d1dadcacf224c0128e03"
+    },
+    {
+      "path": "client/src/pages/JobDetails.jsx",
+      "sha256": "910155f44b3147c872dd8bba89f8949f159c8e8bca75abb4f70de2423dcd3c1b"
+    },
+    {
+      "path": "client/src/pages/Jobs.jsx",
+      "sha256": "3603caa94defa230bbad9296d0887e9df3b9ac79f187774daf83086b4e141266"
+    },
+    {
+      "path": "client/src/pages/MessageReports.jsx",
+      "sha256": "c86ab4920bd15e0a293a49b490bcab437a3eec8f0ad374acc58e75d6f6cba3f2"
+    },
+    {
+      "path": "client/src/pages/Messages.jsx",
+      "sha256": "af433871467c848eef094aba57c6790f54052e952b27df9a137b4d56c15beb86"
+    },
+    {
+      "path": "client/src/pages/NotFound.jsx",
+      "sha256": "feefce569c775f01537b695ef6290404f7f8fb28ac8aeb0e7066236e2aa10903"
+    },
+    {
+      "path": "client/src/pages/Notifications.jsx",
+      "sha256": "23088bc989e88452304af17a7d0a791907558b2b974ea719e04a396a246b2f09"
+    },
+    {
+      "path": "client/src/pages/Operations.jsx",
+      "sha256": "c46d9e1599b106ab448296c61b6c44c640cdd97e5a2fddb5fda9b78164a5b0af"
+    },
+    {
+      "path": "client/src/pages/Passwords.jsx",
+      "sha256": "785df57d083e058eaf39af8ab45a0ede69fc6cafd3791c7b231a0c8d464c5c20"
+    },
+    {
+      "path": "client/src/pages/People.jsx",
+      "sha256": "12a665186dcf26afddfa93d9d9afd1ec8b5075940ccdd50ae9e8b8d020b0abba"
+    },
+    {
+      "path": "client/src/pages/PersonProfile.jsx",
+      "sha256": "f4f99692aa1e8184295a04d63bf5452c365915ebe177b45ae917d34ac0012c8b"
+    },
+    {
+      "path": "client/src/pages/Profile.jsx",
+      "sha256": "f19fb9968391b489e5b6812b049ea6df3e8bf892c399441c68dc21bc5a8d2a09"
+    },
+    {
+      "path": "client/src/pages/Recruiter.jsx",
+      "sha256": "8b0b12c2b212acb65da78062d9cb32c116a4f16e291e7ae37a79b6ad3d27d1f4"
+    },
+    {
+      "path": "client/src/pages/Reports.jsx",
+      "sha256": "e2d6b4734fa7bb080ffdce45e26d101e7d947d0fc62e421a7660df0c15267ebb"
+    },
+    {
+      "path": "client/src/store/auth.js",
+      "sha256": "f27e4e1b791b6cfef36cc4933f81a0176b04eafd7da861f6ff06967a6b477b41"
+    },
+    {
+      "path": "client/src/store/notifications.js",
+      "sha256": "ef83e7e5eb9df7b0b00775417c2cdcbece5f6e1bfb144268e3acb709f0e39943"
+    },
+    {
+      "path": "client/src/store/toast.js",
+      "sha256": "b52215e02adf1a5b78d2442f7f0fdfd543ae0513d6a991f4fe5ef91fb6cdaabb"
+    },
+    {
+      "path": "client/src/styles.css",
+      "sha256": "0a1a79914b18548a30e23ae8850216415148aef89801ef79c0588b078abce0b5"
+    },
+    {
+      "path": "client/src/workspace.css",
+      "sha256": "0cb530d789435281d7679bb02a81c0cb4be557d04ddb9083f8deca11adfe86cd"
+    },
+    {
+      "path": "client/vite.config.js",
+      "sha256": "8e2cd252a5b0680742d1f28f9b53dac8e34e7d6cc153a6687b5876e4b351efcf"
+    },
+    {
+      "path": "compose.yaml",
+      "sha256": "728886a2339e715857151d48ab42c3dc9ad1b91d628cd8761bc770fb6de91534"
+    },
+    {
+      "path": "docs/API.md",
+      "sha256": "00a3b44e3f77f1029a979b3ba374a4d12ec5647a33f6debc3883cb302da8b55a"
+    },
+    {
+      "path": "docs/BILLING_AI.md",
+      "sha256": "4a9db7f90548d150ecdb868a139e2c738b72a7f61e51323dca8f2cac3bfe9c4d"
+    },
+    {
+      "path": "docs/DEPLOYMENT.md",
+      "sha256": "c974050d9d195bd7f2c96575641abda6bc7db9415148c456f43b8862ad129f96"
+    },
+    {
+      "path": "docs/OPERATIONS.md",
+      "sha256": "c319427e21f1d2b538298bc7d57a395d7e915c7cae1f5d439420109b66b88f7c"
+    },
+    {
+      "path": "docs/TESTING.md",
+      "sha256": "5e37da812369225438d337321f1052cd1a3696464d06423f03f5f3b57d5a8c0c"
+    },
+    {
+      "path": "docs/TROUBLESHOOTING.md",
+      "sha256": "16484d90d6fb891d9fb4f8518e0aa13aeb79f593b49256da6457003ffc1c3b0f"
+    },
+    {
+      "path": "docs/UPGRADE_v1.1.md",
+      "sha256": "87f60716bb50277c1758d62d3981b9f040a819dc900430f7ad8523e54d21fd2b"
+    },
+    {
+      "path": "docs/UPGRADE_v1.2.md",
+      "sha256": "8a0cda08e14a3385f1f7cdd90ef0a606066e18b33b398788909ae009ed6f97bb"
+    },
+    {
+      "path": "docs/UPGRADE_v1.3.md",
+      "sha256": "db8326cb04eb8e1e88c319587b0ea7c2c012c682e04cc58b7528929ec037c68f"
+    },
+    {
+      "path": "docs/UPGRADE_v1.4.md",
+      "sha256": "982b05fed6f93d1e85b175f9cf448afc4146ed84832f1c90b4f553c45b541dcd"
+    },
+    {
+      "path": "docs/VERIFICATION.md",
+      "sha256": "a402f22e291d2278a573b1b08300d8b32eee3460bd0131c844c258b098b6131d"
+    },
+    {
+      "path": "docs/VERIFICATION_v1.3.md",
+      "sha256": "b56756b9ed926094c69442c17a5f83ffcfebd813cc263abd658487c528fea894"
+    },
+    {
+      "path": "docs/vercel.example.json",
+      "sha256": "b84560d11b04e526562ed08c61f267fc6942877a24fd9abe31c1f49120097d88"
+    },
+    {
+      "path": "package-lock.json",
+      "sha256": "672b2fc194fb54e9181acf13dbbc5d108d7d20d5dcfb113cfa13d67f828225a7"
+    },
+    {
+      "path": "package.json",
+      "sha256": "19fc95f6b460efb78947deeab23a390b4f3af5087e0aaf740cd4099b9bc280b5"
+    },
+    {
+      "path": "render.yaml",
+      "sha256": "e9414894eabc5850ecd3c3f9cbd2abb8fbf97658ab50615f0e2c77360afb389f"
+    },
+    {
+      "path": "scripts/admin.mjs",
+      "sha256": "70e789d6932f587549fb12000c29410a03389b2bde8e6c0854dd19e58acc7922"
+    },
+    {
+      "path": "scripts/backup.mjs",
+      "sha256": "352576d36ee94a5d6e5ab6e3ac60d7a187d4865e95ec83d32a059bb2a513ff0d"
+    },
+    {
+      "path": "scripts/check.mjs",
+      "sha256": "d0e36140b192127f73b4aee6c49dd6a773d7049ea594f1c74c91d87dce86936c"
+    },
+    {
+      "path": "scripts/demo.mjs",
+      "sha256": "129f5012593943075dd3da1e233a876dc67b61c9d2e694263c12ebdf9fde2b17"
+    },
+    {
+      "path": "scripts/mail-inbox.mjs",
+      "sha256": "df18c3b33cb86444c3616e559e4a4cb3e4448cab99359377d838bd4abf8beb61"
+    },
+    {
+      "path": "scripts/setup.mjs",
+      "sha256": "946d57da4b843903c1302329089767b9e5f15bf57c56d3d3376209d86f94d657"
+    },
+    {
+      "path": "server/.env.example",
+      "sha256": "1e63a6d7a7e58dce6f80787cfb7a5fa6197f33dd72cc8e426bb86aa17bb8c0d2"
+    },
+    {
+      "path": "server/assets/fonts/LICENSE-NOTO.txt",
+      "sha256": "075f91382875da1c4b491f1facf2586f55448705133264d98ce15cab6211b125"
+    },
+    {
+      "path": "server/assets/fonts/NotoSans-Bold.ttf",
+      "sha256": "e83493c945848ecd4a9ad0f6d19164541a0d3e23a9c952304a00a46e00272ac5"
+    },
+    {
+      "path": "server/assets/fonts/NotoSans-Regular.ttf",
+      "sha256": "89c3c497f618fdaa0b2d1e98fef93582f28c71debd2c4a8cdf41f190ced2909d"
+    },
+    {
+      "path": "server/assets/fonts/NotoSansBengali-Bold.ttf",
+      "sha256": "22c9ff99baca4d31c531ce450a1369beed889467e1ad964f4b8a6f810aa46955"
+    },
+    {
+      "path": "server/assets/fonts/NotoSansBengali-Regular.ttf",
+      "sha256": "9bb35b3547829ecc42041b6017e87fd4c5f1da1edcd00f59171777050f346018"
+    },
+    {
+      "path": "server/package.json",
+      "sha256": "cfb4817d32494d8e19168fb01ac53dd33f477b9fde68ac67afdf8323b98dd23b"
+    },
+    {
+      "path": "server/src/app.js",
+      "sha256": "110d3094325a0645d0513083b704eb5fcb492948947174fb6afdb93c9a0ba9d3"
+    },
+    {
+      "path": "server/src/config/db.js",
+      "sha256": "6c43863795356d63c5376a9dd3ec750fd2db4cd22685c0fe404e57d74f1276af"
+    },
+    {
+      "path": "server/src/config/env.js",
+      "sha256": "4c07786a8a4349e9593f861d7d8797dc6310aefdb4a1d822bcd662ebb4d9906e"
+    },
+    {
+      "path": "server/src/config/features.js",
+      "sha256": "84b939368207fcfb9d09e303112bc8538a382b874ee8caacdef5de404ac4cc83"
+    },
+    {
+      "path": "server/src/index.js",
+      "sha256": "ebe2393fd0ba9df2877ceeceb8b1ab9d482f54668c95c8ef07c73bf7fba994d7"
+    },
+    {
+      "path": "server/src/lib/activity-worker.js",
+      "sha256": "ce0a1b3639e143dc6de6361cb2d636f531fd5b435918d5560747af903bde2c7c"
+    },
+    {
+      "path": "server/src/lib/analytics.js",
+      "sha256": "2dd986111489b5b2e1d9234a16427ec61f82b168c4f502e85f436ba4ce5ec17b"
+    },
+    {
+      "path": "server/src/lib/application-workflow.js",
+      "sha256": "a9bb8439e17578738a9000a517ae6af537f2faf31ef7be684bc92951a066788a"
+    },
+    {
+      "path": "server/src/lib/audit.js",
+      "sha256": "977f2fce8d66ab75136e1dd80f69e55c33d36e89fd5449c36d9059f28bfda7b7"
+    },
+    {
+      "path": "server/src/lib/backups.js",
+      "sha256": "22a9ab20b396ccabee29b456ce4640d33250bc5726ad91bc50c43f17d765cb25"
+    },
+    {
+      "path": "server/src/lib/billing-worker.js",
+      "sha256": "bd4b56a9638db1c5fa455dafed1d501d2da6f86629954b6196c5d7570e23342d"
+    },
+    {
+      "path": "server/src/lib/billing.js",
+      "sha256": "8adbf8a626220e59eef1dc4c6ee05fc6a61847964f4979477d9084173383235f"
+    },
+    {
+      "path": "server/src/lib/candidate-validation.js",
+      "sha256": "bc6ed13dc3fbdadbe8306e14b162d906ddae58d275f3b556d9048fda0eb8e233"
+    },
+    {
+      "path": "server/src/lib/companies.js",
+      "sha256": "d04bed451028f9f9b1eb6d08e25aeca35f3472ce91f65ae029368f597b1258a2"
+    },
+    {
+      "path": "server/src/lib/cv.js",
+      "sha256": "0e6b74f39ebc9a3a9e977f4d54f65af0b6a43d40bffbc0ea06fdab4f49d98016"
+    },
+    {
+      "path": "server/src/lib/discovery.js",
+      "sha256": "058dc8aa2043ce4fc1b9a5733cf064f0771f191c836d81fe3a5b0777987d7027"
+    },
+    {
+      "path": "server/src/lib/email-verification.js",
+      "sha256": "e439ffc98ce05a937b472229cba4aedeb02211c6b54a1f7418ea545f8ca661ee"
+    },
+    {
+      "path": "server/src/lib/errors.js",
+      "sha256": "e1e6efd887de1f18638af1b2d20c8727944b1138dafbbe8022780265560186ac"
+    },
+    {
+      "path": "server/src/lib/files.js",
+      "sha256": "78b27e29aae4f6fd2490db5542d6f93d2eb209657edba678f42fa3ecc0bc318b"
+    },
+    {
+      "path": "server/src/lib/hiring-access.js",
+      "sha256": "6c21e653bb3b570bdf7791bb7445a557ddf224ebc8a47501e4b52e1c2546c1a9"
+    },
+    {
+      "path": "server/src/lib/http.js",
+      "sha256": "8ec2a4476153bab5386d189d0afd8159d7e9d5b470d28b1e19a013cfcdb825cd"
+    },
+    {
+      "path": "server/src/lib/interviews.js",
+      "sha256": "ec2935de50fc8961540f8bc91cf6e4aba0c0e6f6b90816348317ef468b4e04ac"
+    },
+    {
+      "path": "server/src/lib/job-search.js",
+      "sha256": "eb548ec085dbbaf37c3be76695242e93ab09977ae2f10fe9a89da176a66d3e9f"
+    },
+    {
+      "path": "server/src/lib/mail.js",
+      "sha256": "2cc34ec90c4db293e219ac5b4bea08cb261d465406c78ed96bf0a4353582d0a5"
+    },
+    {
+      "path": "server/src/lib/messaging.js",
+      "sha256": "8aa00c612612ae14592fe13f7b7e3e03c835ff6ab4cdb2f7c4c5b46928d57205"
+    },
+    {
+      "path": "server/src/lib/monitoring.js",
+      "sha256": "cd37682e2599ea1c148ea64d2a7c4afc05ea1dd0ad88a40b8e0bf6e976c40891"
+    },
+    {
+      "path": "server/src/lib/notifications.js",
+      "sha256": "df0e8cbd21cf9b865a48901c3761c1b8667bfd1a4efe6d0b94562880db2888f8"
+    },
+    {
+      "path": "server/src/lib/operation-state.js",
+      "sha256": "04737eb920041f453c4eb61b1de1e142cecaa3f2d45377118ea64fbe4bc34623"
+    },
+    {
+      "path": "server/src/lib/operations-worker.js",
+      "sha256": "f130bfc24b5e977f57fbabcf41567e58cdb8ed6a4a1bd4077dce1b91dc03241f"
+    },
+    {
+      "path": "server/src/lib/sslcommerz.js",
+      "sha256": "25ab49c3ce8025aac186f2268b893fb03db8e47587c0fd1c4a5546d55c1ab511"
+    },
+    {
+      "path": "server/src/lib/validation.js",
+      "sha256": "c69586cf7820d2ac1d3ee1975f800c93af8e6f8dc00a937f0f3616ba12c6324d"
+    },
+    {
+      "path": "server/src/middleware/auth.js",
+      "sha256": "ec1c87fdbaae165bf5bb3ee05ebf84adee0245d3c79466a76f16ce15e5760cb3"
+    },
+    {
+      "path": "server/src/middleware/errors.js",
+      "sha256": "5e8adc8ed6cf3df9150d135beedb552319598d852065cff643007be8ff570205"
+    },
+    {
+      "path": "server/src/models/Application.js",
+      "sha256": "f7aab4ddeac9c25a53b484177d81ae7c95b0d6606b13aa261a2b50a6c2f73f9b"
+    },
+    {
+      "path": "server/src/models/AuditLog.js",
+      "sha256": "00913afbfdf4b9d49b2f78a217325804dcf755140762734810f6d692754117ed"
+    },
+    {
+      "path": "server/src/models/Billing.js",
+      "sha256": "2a361cd5809fbb0258d278ddd5c436115381a8324ac8b545d0b896e3d2d2dc9b"
+    },
+    {
+      "path": "server/src/models/Company.js",
+      "sha256": "4a644c057ab9e42456e4e49d3e879eef0c0f36e2af94369ba30146b167191e3b"
+    },
+    {
+      "path": "server/src/models/Connection.js",
+      "sha256": "00dbe4d64cd6cabb9e602c7fd3f22a2c446699dbd65fabd3eb9c1953be3316a7"
+    },
+    {
+      "path": "server/src/models/Contact.js",
+      "sha256": "b0b41207cb28b639611d672d94aecd52354fac656844cc0dbae51910f9a2ff44"
+    },
+    {
+      "path": "server/src/models/Conversation.js",
+      "sha256": "fef9e70f3d7f430577391c6ca1c8721548a0212423752dc400a272b84dc38101"
+    },
+    {
+      "path": "server/src/models/CvDraft.js",
+      "sha256": "dce3dd707dc3d21ed8af8e6187160876b1acf8b8e7a00a5107bdd15db4374525"
+    },
+    {
+      "path": "server/src/models/HiringNote.js",
+      "sha256": "3b025e8594c16c0749eca7ba021a2e39aefd4b565a7797b84d383378f98acc92"
+    },
+    {
+      "path": "server/src/models/Interview.js",
+      "sha256": "251fce211809f6afa3bb2f8e550a38b6b214baffc57ee70ce954e1463a61295a"
+    },
+    {
+      "path": "server/src/models/Job.js",
+      "sha256": "a9db62806f96fbe2ff71f4eff38366d23683c8e203284011c0487e4259c2ea2e"
+    },
+    {
+      "path": "server/src/models/JobReport.js",
+      "sha256": "742aa9eba242328cc2d93c66b7ec1a555d28f2fdc7f60b7195b1f625ed57bc64"
+    },
+    {
+      "path": "server/src/models/JobView.js",
+      "sha256": "7f6ff19c6e4f2459c538e853f61aa8972542b6ec66b4ed0e3112fd35bf8bd6c2"
+    },
+    {
+      "path": "server/src/models/Notification.js",
+      "sha256": "a0b82421b21f0e521e15bb98263cc6c88ae5844bc640760d33e30ebf11bcd2b0"
+    },
+    {
+      "path": "server/src/models/Operations.js",
+      "sha256": "bd963a08658a8ec058b01c6f164d3e6070abfe91f0526da5a62dd90cab32d5ea"
+    },
+    {
+      "path": "server/src/models/SavedSearch.js",
+      "sha256": "e0139675643dc5a9525b06d95ab0e26cf35e1fd8a992016861f288beea7e4bda"
+    },
+    {
+      "path": "server/src/models/User.js",
+      "sha256": "b2514c2d456785954ba8dcdb0d59959e5543e73d16f4f30182da7f373b80b5fc"
+    },
+    {
+      "path": "server/src/routes/admin.js",
+      "sha256": "476889aea9bf7b81ebde32b94ee9841f53380b33bff001ab61ce56a943b183e6"
+    },
+    {
+      "path": "server/src/routes/analytics.js",
+      "sha256": "7133759ff8469904416ef85b4b83767eab7b7ddc777fcb4918f65fcd4d6445d3"
+    },
+    {
+      "path": "server/src/routes/applications.js",
+      "sha256": "aaa886c76c69bce1678f2e1b636116aa5e9ca047683b88dc03ae563463bb646c"
+    },
+    {
+      "path": "server/src/routes/auth.js",
+      "sha256": "dae4633d92a25aa8e16a5c853b0e49e21ef3879d51ee163d859620973731e8c1"
+    },
+    {
+      "path": "server/src/routes/billing.js",
+      "sha256": "ac72d2225313723c3a65126ae334e80bb95be78c0ce15615e2e24eb3de73318f"
+    },
+    {
+      "path": "server/src/routes/companies.js",
+      "sha256": "dd071595c01322ea583c8767caf3a095e558c6b01dd7a1ce71f70d43e9f3058f"
+    },
+    {
+      "path": "server/src/routes/cv.js",
+      "sha256": "d3a4272db9e2283f82e51c135fbbba3fc77e5e0946b3d1f54756a5e2cb822936"
+    },
+    {
+      "path": "server/src/routes/dashboard.js",
+      "sha256": "d0476af8d5fc879687785ff3407223a2a86244de8929e3a78447eb85b939eebf"
+    },
+    {
+      "path": "server/src/routes/discovery.js",
+      "sha256": "55863187df0efbad75f6e34799be6afae0f4d49cee9b41a34f9a3799132eccd2"
+    },
+    {
+      "path": "server/src/routes/email-verification.js",
+      "sha256": "198b052d7bbe43f4e4a9446b5c42ef31e591a343d518105f8ea2b2caaadaa8cb"
+    },
+    {
+      "path": "server/src/routes/files.js",
+      "sha256": "8f0edc0d1a1d935018407613ba3dc3a2fcd0d13cf5f4822c10292f91426228a1"
+    },
+    {
+      "path": "server/src/routes/hiring.js",
+      "sha256": "8d7a9e5e36e8481ad99517eb198d2fad6123c823577f5df8188724ef118b2c5c"
+    },
+    {
+      "path": "server/src/routes/interviews.js",
+      "sha256": "ed5aa813c277e217488ccc8ba3a3276f46a76ca2d2c93b54c08597bdaacad258"
+    },
+    {
+      "path": "server/src/routes/jobs.js",
+      "sha256": "2ba4dbdbd5ddd4a8374232233cd73a7049d9a55d6f06facdb5245c463783dda1"
+    },
+    {
+      "path": "server/src/routes/messaging.js",
+      "sha256": "8e054690c93d45c82ca8c2e63d8dd13bad39fe82c5e37f1db0848794b80c6b48"
+    },
+    {
+      "path": "server/src/routes/notifications.js",
+      "sha256": "379cfdd198512dbe3ff7ffd75ac2a475097d42ca9c52261a18be39e07102624f"
+    },
+    {
+      "path": "server/src/routes/operations.js",
+      "sha256": "4d319ecb3d57c56366ddf5eede00881def1d5d1733940192c8af2267847157c4"
+    },
+    {
+      "path": "server/src/routes/passwords.js",
+      "sha256": "78fe1b7307c29180447ec33ed78f5589be392542e989429ae48634f3528e309d"
+    },
+    {
+      "path": "server/src/routes/people.js",
+      "sha256": "f3f32e6bb17ab8174907f9cf3fe9b30615f6142d951c6ff043d76199aa1b9dbb"
+    },
+    {
+      "path": "server/src/routes/verification.js",
+      "sha256": "b98e72e9c2ab4a99fa94cf1f047209ef9f89140a7f435e3e9e390e23b07a208f"
+    },
+    {
+      "path": "server/src/seed-data.js",
+      "sha256": "15459320be9832141999da6f81b18b8bcaa99e5c23bb14ca9dc4735fad675190"
+    },
+    {
+      "path": "server/src/seed.js",
+      "sha256": "aa81f68b1148b8600046c9dea8294eae2fc69b396d3b267b598069e653f51228"
+    },
+    {
+      "path": "server/test/portal.test.js",
+      "sha256": "03bb71c9958d3ffcba665bca20a48dd76a5fa80579481e26521b2e3da2dcef81"
+    },
+    {
+      "path": "server/test/upgrade.test.js",
+      "sha256": "e024ab3a60f83ae97604f296b7d3dd74be8977ceec0f4d4f56e97b07692af136"
+    },
+    {
+      "path": "server/test/v12.test.js",
+      "sha256": "57e45bc1bc7e75b43aafaa45a3f95c3e699197bc224dbe5f3df7393975b01ebb"
+    },
+    {
+      "path": "server/test/v13.test.js",
+      "sha256": "9b3ca1ecf66fc6d91c14eed1f86d559773b4901897aa1669794fc0a3d3878777"
+    },
+    {
+      "path": "server/test/v14.test.js",
+      "sha256": "8e1ef8717839179a1f0a6d50e1222abc5e9dfed4f8dc242a553155fa99feef0c"
+    }
+  ]
+}

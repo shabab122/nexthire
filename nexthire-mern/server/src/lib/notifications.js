@@ -9,6 +9,8 @@ import { Conversation } from '../models/Conversation.js';
 import { SavedSearch } from '../models/SavedSearch.js';
 import { Job, activeJobFilter } from '../models/Job.js';
 import { canManageJob } from './companies.js';
+import { withWriteLease } from './operation-state.js';
+import { recordOperationalError } from './monitoring.js';
 
 export const notificationPreferenceKeys = {
   applications: 'applicationEmails',
@@ -16,9 +18,21 @@ export const notificationPreferenceKeys = {
   interviews: 'interviewEmails',
   messages: 'messageEmails',
   jobs: 'jobAlertEmails',
+  billing: 'billingEmails',
 };
 export async function notificationStillRelevant(notification) {
   const context = notification.context;
+  if (context?.billingCompany) {
+    const company = await Company.findById(context.billingCompany).select('members');
+    if (
+      !company?.members.some(
+        (member) =>
+          String(member.user) === String(notification.recipient) &&
+          ['owner', 'manager'].includes(member.role),
+      )
+    )
+      return false;
+  }
   if (context?.interview) {
     const interview = await Interview.findById(context.interview);
     if (!interview || interview.revision !== context.interviewRevision) return false;
@@ -83,11 +97,13 @@ export async function notifyUsers(recipients, event, { strict = false } = {}) {
   const ids = [...new Set(recipients.filter(Boolean).map(String))];
   try {
     const users = await User.find({ _id: { $in: ids }, status: { $ne: 'suspended' } }).select(
-      'notificationPreferences',
+      'notificationPreferences emailVerificationVersion emailVerifiedAt',
     );
     for (const user of users) {
       const preference = notificationPreferenceKeys[event.group];
-      const emailEnabled = user.notificationPreferences?.[preference] !== false;
+      const emailEnabled =
+        user.notificationPreferences?.[preference] !== false &&
+        !(user.emailVerificationVersion >= 1 && !user.emailVerifiedAt);
       await Notification.updateOne(
         { recipient: user._id, eventKey: event.eventKey },
         {
@@ -151,12 +167,13 @@ export async function deliverPendingNotifications({ limit = 20, sender = sendMai
       'email.attempts': notification.email.attempts,
     };
     const user = await User.findById(notification.recipient).select(
-      'email status notificationPreferences',
+      'email status notificationPreferences emailVerificationVersion emailVerifiedAt',
     );
     const preference = notificationPreferenceKeys[notification.group];
     if (
       !user ||
       user.status === 'suspended' ||
+      (user.emailVerificationVersion >= 1 && !user.emailVerifiedAt) ||
       user.notificationPreferences?.[preference] === false ||
       !(await notificationStillRelevant(notification))
     ) {
@@ -205,10 +222,10 @@ export function startNotificationWorker() {
   let inFlight = null;
   const tick = () => {
     if (stopped || inFlight) return;
-    inFlight = deliverPendingNotifications({ limit: 10 })
-      .catch(() =>
-        console.error('Activity email worker paused after a database error; it will retry.'),
-      )
+    inFlight = withWriteLease(() => deliverPendingNotifications({ limit: 10 }), {
+      skipIfBusy: true,
+    })
+      .catch(() => recordOperationalError({ code: 'EMAIL_WORKER_FAILED', source: 'notifications' }))
       .finally(() => {
         inFlight = null;
       });

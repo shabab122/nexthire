@@ -1,4 +1,4 @@
-# Testing NextHire v1.3.0
+# Testing NextHire v1.4.0
 
 Run from the project root:
 
@@ -46,3 +46,24 @@ Browser review uses isolated fictional data and test-session setup outside the s
 The prior 69 tests remain. The new suite adds 42 real-MongoDB cases: author-only note privacy/revisions/removal, board counts and transition compatibility, interview validation/access/overlap/concurrent invitations, acceptance and stale responses, time requests/re-invitations, cancellation/decline/completion, reminder idempotence and stale delivery suppression, backward-compatible preferences, application-scoped conversation permissions/idempotence, plain-text messaging and retry references, unread/read isolation and equal-time cursors, history pagination, both-party blocks, private message reports/admin decisions/audit, saved-search validation/privacy/quota races/cursors/deduplication, pause/resume/visibility/deletion, first-publication migration, skill/project recommendations and empty/fallback/pagination cases, final-stage cancellation recovery, candidate withdrawal and revoked team access.
 
 The browser review uses fictional local test accounts. Manual checks should cover a saved private note, invitation and response, received/sent message, report review, current-filter saved search, recommendation reasons, and the new screens at narrow widths. See VERIFICATION.md for the actual delivery checks.
+
+
+## v1.4 automated coverage
+
+The existing 111 cases remain. The password-reset fixture now specifically selects reset mail because registration also sends a verification message. Its recovery/hash/replay/session-revocation assertions remain.
+
+The v1.4 suite adds tests for currency/period salary overlap, invalid ranges, exact multi-skill escaping, first-publication windows, real Mongo text indexes/search, saved advanced alerts, preserved substring search, daily-view deduplication/privacy/exclusions, owner/manager/member report boundaries, cohort versus real transitions, UTC validation and formula-safe CSV.
+
+It exercises private/versioned CV drafts, public-profile isolation, actual Bengali-font PDF generation, pagination, career validation, private GridFS exports and submitted CV snapshot preservation. AI contract tests inspect consent payload/redacted top-level contact fields, strict structured output, offline/oversized/malformed fallback and disabled-mode behaviour. They do not run a model.
+
+Billing tests cover server-only prices, company boundaries, deadline/approval eligibility, checkout/activation/credit idempotence, simultaneous credit use, upcoming renewals, crash-repair projections, verified-provider gating, exact form/callback contracts, signature tampering, exact paisa/currency/transaction/risk validation, admin holds, transaction queries, redirect-only return and duplicate signed IPN. Provider network calls use explicit local contract responses; no merchant or money is used.
+
+Recovery tests create real encrypted archives, enforce permissions/reauthentication, configure bounded schedules, drain/deny concurrent writers, preserve reads, authenticate/tamper-check files before restore, reject occupied/current/reserved targets, and actually restore BSON/GridFS/text/TTL/unique indexes into a separate empty test database. Retention and private temporary-file cleanup are checked. Monitoring verifies grouping/reopen/review permissions and omission of raw secret paths/body/query/error messages. Setup fills a blank backup key once and preserves the valid recovery key.
+
+Email tests cover private hashes, cooldown, resend replacement, expiration, atomic replay/concurrent consumption, no implicit sign-in/role change, new-account in-app/email gating, legacy delivery, mail-failure cleanup and protected ownership fields.
+
+## v1.4 manual acceptance
+
+Use a separate fictional/local database and test sessions. Inspect the real built client/API for CV save/review, advanced filter submission, report scope/CSV, simulated payment/credit activation, backup creation/verification and verification status/resend. Review new pages at 390 CSS px, including horizontal scrolling confined to charts/tables. The actual performed checks and limitations are recorded in VERIFICATION.md.
+
+Real SMTP, SSLCOMMERZ sandbox/live and real Ollama model quality require your own configured service acceptance. Contract tests do not establish provider availability, deliverability, tax compliance, refunds, real payment settlement or model factual accuracy. No load/penetration/full screen-reader audit is claimed.

@@ -22,6 +22,7 @@ const schema = new mongoose.Schema(
     deadline: { type: Date, required: true },
     featured: { type: Boolean, default: false },
     publishedAt: Date,
+    promotedUntil: Date,
     status: { type: String, enum: ['open', 'closed', 'deleted'], default: 'open' },
     demoSeedKey: { type: String, unique: true, sparse: true, select: false },
     recruiter: { type: mongoose.Schema.Types.ObjectId, ref: 'User', required: true, index: true },
@@ -35,6 +36,16 @@ const schema = new mongoose.Schema(
   },
   { timestamps: true },
 );
+schema.index(
+  { title: 'text', company: 'text', skills: 'text', description: 'text', requirements: 'text' },
+  {
+    name: 'job_search_text',
+    default_language: 'none',
+    weights: { title: 8, company: 4, skills: 8, description: 1, requirements: 2 },
+  },
+);
+schema.index({ status: 1, currency: 1, salaryPeriod: 1, salaryMax: 1 });
+schema.index({ status: 1, skills: 1, publishedAt: -1 });
 schema.index({ status: 1, featured: -1, createdAt: -1 });
 schema.index({ status: 1, category: 1, deadline: 1 });
 schema.index({ status: 1, moderationStatus: 1, publishedAt: 1, _id: 1 });

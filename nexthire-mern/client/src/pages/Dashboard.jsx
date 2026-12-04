@@ -24,6 +24,7 @@ import { api, avatarUrl } from '../lib/api';
 import ApplicationTimeline, { ResumeLink } from '../components/ApplicationTimeline';
 import { Bell, GraduationCap, CalendarDays, MessageCircle, BellRing, Compass } from 'lucide-react';
 import { ConversationButton } from './Messages';
+import { BarChart3, CreditCard, FileBadge, MailCheck } from 'lucide-react';
 import { dateLabel, jobIsOpen } from '../lib/format';
 import { notify } from '../store/toast';
 import {
@@ -83,6 +84,10 @@ export function DashboardLayout() {
             )}
             {candidate && (
               <>
+                <NavLink to="/dashboard/cv">
+                  <FileBadge size={19} />
+                  CV builder & feedback
+                </NavLink>
                 <NavLink to="/dashboard/recommendations">
                   <Compass size={19} />
                   For you
@@ -111,6 +116,14 @@ export function DashboardLayout() {
             </NavLink>
             {!candidate && (
               <>
+                <NavLink to="/dashboard/reports">
+                  <BarChart3 size={19} />
+                  Analytics & reports
+                </NavLink>
+                <NavLink to="/dashboard/billing">
+                  <CreditCard size={19} />
+                  Company billing
+                </NavLink>
                 <NavLink to="/dashboard/company">
                   <Building2 size={19} />
                   Company profile
@@ -125,6 +138,10 @@ export function DashboardLayout() {
                 </NavLink>
               </>
             )}
+            <NavLink to="/dashboard/email">
+              <MailCheck size={19} />
+              Email verification
+            </NavLink>
             <NavLink to="/dashboard/security">
               <LockKeyhole size={19} />
               Account security
@@ -146,6 +163,14 @@ export function DashboardLayout() {
           </div>
         </aside>
         <div className="dashboard-main">
+          {user.emailVerificationVersion >= 1 && !user.emailVerifiedAt && (
+            <div className="notice verification-banner">
+              <span>Confirm your email to receive activity emails.</span>
+              <Link className="text-link" to="/dashboard/email">
+                Verify email
+              </Link>
+            </div>
+          )}
           <Outlet />
         </div>
       </div>

@@ -1,9 +1,9 @@
-feat: add hiring boards, interviews, messaging and job discovery
+feat(v1.4): add advanced search, analytics, recovery, CV tools, billing and email verification
 
-- Add author-private recruiter notes and stage-based hiring boards
-- Add interview invitations, responses, rescheduling and reminders
-- Add application conversations, unread states, blocking and report moderation
-- Add saved searches and deduplicated new-job alerts
-- Add profile and project skill recommendations with matching reasons
-- Preserve v1.2 features and extend integration coverage
-- Keep email verification deferred
+- Extend job and saved-search filters with salary, exact skills, posting dates and text indexing
+- Add permission-scoped hiring analytics, daily viewer counts and CSV reports
+- Add encrypted backups, safe restore into an empty database, scheduling and grouped errors
+- Build private CV drafts and Bengali/English PDFs with optional local Ollama feedback
+- Integrate SSLCOMMERZ BDT checkout, sponsored jobs and manually renewed Recruiter Pro passes
+- Complete single-use email verification and resend while preserving legacy account access
+- Retain earlier hiring workflows and cover new permissions, recovery and payment boundaries

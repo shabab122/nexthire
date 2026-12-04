@@ -1,4 +1,4 @@
-import { Component, useEffect } from 'react';
+import { Component, useEffect, lazy, Suspense } from 'react';
 import { Routes, Route, Navigate, Outlet, useLocation, Link } from 'react-router-dom';
 import { useAuth } from './store/auth';
 import { notify } from './store/toast';
@@ -36,6 +36,14 @@ import Interviews from './pages/Interviews';
 import Messages from './pages/Messages';
 import MessageReports from './pages/MessageReports';
 import { SavedSearches, Recommendations } from './pages/Discovery';
+const Reports = lazy(() => import('./pages/Reports'));
+const Operations = lazy(() => import('./pages/Operations'));
+const CvBuilder = lazy(() => import('./pages/CvBuilder'));
+const Billing = lazy(() => import('./pages/Billing'));
+const AdminBilling = lazy(() =>
+  import('./pages/Billing').then((module) => ({ default: module.AdminBilling })),
+);
+import VerifyEmail, { EmailSettings } from './pages/EmailVerification';
 
 function RequireAuth() {
   const user = useAuth((state) => state.user);
@@ -88,72 +96,89 @@ export default function App() {
     );
   return (
     <ErrorBoundary>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route index element={<Home />} />
-          <Route path="jobs" element={<Jobs />} />
-          <Route path="jobs/:id" element={<JobDetails />} />
-          <Route path="people" element={<People />} />
-          <Route path="people/:id" element={<PersonProfile />} />
-          <Route path="contact" element={<Contact />} />
-          <Route path="companies" element={<Companies />} />
-          <Route path="companies/:slug" element={<CompanyDetails />} />
-          <Route path="forgot-password" element={<PasswordRecovery />} />
-          <Route path="reset-password" element={<PasswordRecovery mode="reset" />} />
-          <Route path="team-invite" element={<TeamInvitation />} />
-          <Route path="login" element={<Auth key="login" mode="login" />} />
-          <Route path="register" element={<Auth key="register" mode="register" />} />
-          <Route element={<RequireAuth />}>
-            <Route element={<RequireRole role="admin" />}>
-              <Route path="admin" element={<AdminLayout />}>
-                <Route index element={<AdminOverview />} />
-                <Route path="users" element={<AdminList key="users" kind="users" />} />
-                <Route
-                  path="recruiters"
-                  element={<AdminList key="recruiters" kind="recruiters" />}
-                />
-                <Route path="jobs" element={<AdminList key="jobs" kind="jobs" />} />
-                <Route path="reports" element={<AdminList key="reports" kind="reports" />} />
-                <Route path="message-reports" element={<MessageReports />} />
-                <Route path="contacts" element={<AdminList key="contacts" kind="contacts" />} />
-                <Route path="audit" element={<AdminList key="audit" kind="audit" />} />
+      <Suspense
+        fallback={
+          <div className="app-loading">
+            <Loading label="Opening your workspace…" />
+          </div>
+        }
+      >
+        <Routes>
+          <Route element={<Layout />}>
+            <Route index element={<Home />} />
+            <Route path="jobs" element={<Jobs />} />
+            <Route path="jobs/:id" element={<JobDetails />} />
+            <Route path="people" element={<People />} />
+            <Route path="people/:id" element={<PersonProfile />} />
+            <Route path="contact" element={<Contact />} />
+            <Route path="companies" element={<Companies />} />
+            <Route path="companies/:slug" element={<CompanyDetails />} />
+            <Route path="verify-email" element={<VerifyEmail />} />
+            <Route path="forgot-password" element={<PasswordRecovery />} />
+            <Route path="reset-password" element={<PasswordRecovery mode="reset" />} />
+            <Route path="team-invite" element={<TeamInvitation />} />
+            <Route path="login" element={<Auth key="login" mode="login" />} />
+            <Route path="register" element={<Auth key="register" mode="register" />} />
+            <Route element={<RequireAuth />}>
+              <Route element={<RequireRole role="admin" />}>
+                <Route path="admin" element={<AdminLayout />}>
+                  <Route index element={<AdminOverview />} />
+                  <Route path="users" element={<AdminList key="users" kind="users" />} />
+                  <Route
+                    path="recruiters"
+                    element={<AdminList key="recruiters" kind="recruiters" />}
+                  />
+                  <Route path="jobs" element={<AdminList key="jobs" kind="jobs" />} />
+                  <Route path="reports" element={<AdminList key="reports" kind="reports" />} />
+                  <Route path="message-reports" element={<MessageReports />} />
+                  <Route path="contacts" element={<AdminList key="contacts" kind="contacts" />} />
+                  <Route path="audit" element={<AdminList key="audit" kind="audit" />} />
+                  <Route path="security" element={<SecuritySettings />} />
+                  <Route path="notifications" element={<Notifications />} />
+                  <Route path="reports-analytics" element={<Reports />} />
+                  <Route path="operations" element={<Operations />} />
+                  <Route path="billing" element={<AdminBilling />} />
+                  <Route path="email" element={<EmailSettings />} />
+                  <Route path="profile" element={<Profile />} />
+                  <Route path="*" element={<NotFound />} />
+                </Route>
+              </Route>
+              <Route path="dashboard" element={<DashboardLayout />}>
+                <Route index element={<Overview />} />
+                <Route path="profile" element={<Profile />} />
+                <Route path="email" element={<EmailSettings />} />
                 <Route path="security" element={<SecuritySettings />} />
                 <Route path="notifications" element={<Notifications />} />
-                <Route path="profile" element={<Profile />} />
+                <Route path="connections" element={<Connections />} />
+                <Route path="interviews" element={<Interviews />} />
+                <Route path="messages" element={<Messages />} />
+                <Route element={<RequireRole role="candidate" />}>
+                  <Route path="applications" element={<Applications />} />
+                  <Route path="saved" element={<SavedJobs />} />
+                  <Route path="career" element={<CareerProfile />} />
+                  <Route path="cv" element={<CvBuilder />} />
+                  <Route path="searches" element={<SavedSearches />} />
+                  <Route path="recommendations" element={<Recommendations />} />
+                </Route>
+                <Route element={<RequireRole role="recruiter" />}>
+                  <Route path="company" element={<CompanyWorkspace />} />
+                  <Route path="reports" element={<Reports />} />
+                  <Route path="billing" element={<Billing />} />
+                  <Route path="team" element={<CompanyWorkspace tab="team" />} />
+                  <Route path="verification" element={<RecruiterVerification />} />
+                  <Route path="jobs" element={<RecruiterJobs />} />
+                  <Route path="jobs/new" element={<JobEditor />} />
+                  <Route path="jobs/:id/edit" element={<JobEditor />} />
+                  <Route path="jobs/:id/applicants" element={<Applicants />} />
+                  <Route path="jobs/:id/board" element={<HiringBoard />} />
+                </Route>
                 <Route path="*" element={<NotFound />} />
               </Route>
             </Route>
-            <Route path="dashboard" element={<DashboardLayout />}>
-              <Route index element={<Overview />} />
-              <Route path="profile" element={<Profile />} />
-              <Route path="security" element={<SecuritySettings />} />
-              <Route path="notifications" element={<Notifications />} />
-              <Route path="connections" element={<Connections />} />
-              <Route path="interviews" element={<Interviews />} />
-              <Route path="messages" element={<Messages />} />
-              <Route element={<RequireRole role="candidate" />}>
-                <Route path="applications" element={<Applications />} />
-                <Route path="saved" element={<SavedJobs />} />
-                <Route path="career" element={<CareerProfile />} />
-                <Route path="searches" element={<SavedSearches />} />
-                <Route path="recommendations" element={<Recommendations />} />
-              </Route>
-              <Route element={<RequireRole role="recruiter" />}>
-                <Route path="company" element={<CompanyWorkspace />} />
-                <Route path="team" element={<CompanyWorkspace tab="team" />} />
-                <Route path="verification" element={<RecruiterVerification />} />
-                <Route path="jobs" element={<RecruiterJobs />} />
-                <Route path="jobs/new" element={<JobEditor />} />
-                <Route path="jobs/:id/edit" element={<JobEditor />} />
-                <Route path="jobs/:id/applicants" element={<Applicants />} />
-                <Route path="jobs/:id/board" element={<HiringBoard />} />
-              </Route>
-              <Route path="*" element={<NotFound />} />
-            </Route>
+            <Route path="*" element={<NotFound />} />
           </Route>
-          <Route path="*" element={<NotFound />} />
-        </Route>
-      </Routes>
+        </Routes>
+      </Suspense>
     </ErrorBoundary>
   );
 }

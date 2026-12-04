@@ -7,12 +7,14 @@ import { migrateApplicationHistory } from './lib/application-workflow.js';
 import { startNotificationWorker } from './lib/notifications.js';
 import { startActivityWorker } from './lib/activity-worker.js';
 import { migratePublishedDates } from './lib/discovery.js';
+import { startBackupWorker } from './lib/operations-worker.js';
 
 try {
   await connectDatabase();
   await migrateLegacyCompanies();
   await migrateApplicationHistory();
   await migratePublishedDates();
+  const stopBackups = startBackupWorker();
   const stopActivity = startActivityWorker();
   const stopNotifications = startNotificationWorker();
   const server = app.listen(env.port, '0.0.0.0', () =>
@@ -29,6 +31,7 @@ try {
     const timer = setTimeout(() => process.exit(1), 10000);
     timer.unref();
     server.close(async () => {
+      await stopBackups();
       await stopActivity();
       await stopNotifications();
       await mongoose.disconnect();

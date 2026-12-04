@@ -6,13 +6,14 @@ const schema = new mongoose.Schema(
     eventKey: { type: String, required: true },
     group: {
       type: String,
-      enum: ['applications', 'connections', 'interviews', 'messages', 'jobs'],
+      enum: ['applications', 'connections', 'interviews', 'messages', 'jobs', 'billing'],
       required: true,
     },
     title: { type: String, required: true, maxlength: 180 },
     message: { type: String, required: true, maxlength: 1000 },
     actionUrl: { type: String, required: true, maxlength: 300 },
     context: {
+      billingCompany: { type: mongoose.Schema.Types.ObjectId, ref: 'Company' },
       interview: { type: mongoose.Schema.Types.ObjectId, ref: 'Interview' },
       interviewRevision: Number,
       reminder: Boolean,

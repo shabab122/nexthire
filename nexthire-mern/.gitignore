@@ -11,3 +11,7 @@ coverage/
 *.zip
 
 .local-mail/
+
+**/.backups/
+*.nhbackup
+*.partial

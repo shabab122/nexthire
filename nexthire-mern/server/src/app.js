@@ -27,6 +27,13 @@ import { peopleRouter } from './routes/people.js';
 import { Contact } from './models/Contact.js';
 import { validate, contactSchema } from './lib/validation.js';
 import { HttpError } from './lib/errors.js';
+import { randomUUID } from 'node:crypto';
+import { writeBarrier, withWriteLease } from './lib/operation-state.js';
+import { analyticsRouter } from './routes/analytics.js';
+import { cvRouter } from './routes/cv.js';
+import { billingRouter, billingProviderRouter } from './routes/billing.js';
+import { operationsRouter } from './routes/operations.js';
+import { emailVerificationRouter } from './routes/email-verification.js';
 
 export const app = express();
 app.disable('x-powered-by');
@@ -47,6 +54,17 @@ app.use(
 );
 app.use(express.json({ limit: '128kb' }));
 app.use(cookieParser());
+app.use((req, res, next) => {
+  req.requestId = randomUUID();
+  res.set('X-Request-ID', req.requestId);
+  next();
+});
+app.use(
+  '/api/billing/provider',
+  rateLimit({ windowMs: 60000, limit: 120, standardHeaders: 'draft-8', legacyHeaders: false }),
+  express.urlencoded({ extended: false, limit: '32kb', parameterLimit: 100 }),
+  billingProviderRouter,
+);
 app.use('/api', guardOrigin, (_req, res, next) => {
   res.set('Cache-Control', 'no-store');
   next();
@@ -68,8 +86,14 @@ app.get('/api/health', (_req, res) => {
     database: connected ? 'connected' : 'disconnected',
   });
 });
+app.use('/api', writeBarrier);
+app.use('/api/analytics', analyticsRouter);
+app.use('/api/cv', cvRouter);
+app.use('/api/billing', billingRouter);
+app.use('/api/operations', operationsRouter);
 app.use('/api/auth', authRouter);
 app.use('/api/auth', passwordsRouter);
+app.use('/api/auth', emailVerificationRouter);
 app.use('/api/companies', companiesRouter);
 app.use('/api/admin', adminRouter);
 app.use('/api/verification', verificationRouter);

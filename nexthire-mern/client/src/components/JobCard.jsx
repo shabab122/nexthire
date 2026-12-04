@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { MapPin, Bookmark, Clock3 } from 'lucide-react';
 import { useAuth } from '../store/auth';
 import { api } from '../lib/api';
-import { salary, timeAgo } from '../lib/format';
+import { salary, timeAgo, jobIsOpen } from '../lib/format';
 import { notify } from '../store/toast';
 import { Avatar } from './UI';
 
@@ -62,6 +62,9 @@ export default function JobCard({ job, onSavedChange }) {
         <span>{job.type}</span>
         <span>{job.workMode}</span>
         {job.featured && <span className="tag-featured">Featured</span>}
+        {job.promotedUntil && new Date(job.promotedUntil) > new Date() && jobIsOpen(job) && (
+          <span className="tag-sponsored">Sponsored</span>
+        )}
       </div>
       <div className="job-card-bottom">
         <strong>{salary(job)}</strong>

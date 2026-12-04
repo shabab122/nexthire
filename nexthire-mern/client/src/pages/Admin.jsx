@@ -16,7 +16,7 @@ import {
 import { useResource, usePageTitle, useSafePage } from '../lib/hooks';
 import { useAuth } from '../store/auth';
 import { api, avatarUrl } from '../lib/api';
-import { Bell, UserRound } from 'lucide-react';
+import { Bell, UserRound, BarChart3, Database, CreditCard, MailCheck } from 'lucide-react';
 import { dateLabel } from '../lib/format';
 import {
   Button,
@@ -44,6 +44,10 @@ export function AdminLayout() {
     ['/admin/reports', 'Job reports', Flag],
     ['/admin/message-reports', 'Message reports', Flag],
     ['/admin/contacts', 'Support inbox', Mail],
+    ['/admin/reports-analytics', 'Analytics & reports', BarChart3],
+    ['/admin/operations', 'Operations & recovery', Database],
+    ['/admin/billing', 'Payment review', CreditCard],
+    ['/admin/email', 'Email verification', MailCheck],
     ['/admin/audit', 'Activity log', ScrollText],
     ['/admin/profile', 'My profile', UserRound],
     ['/admin/security', 'Account security', LockKeyhole],

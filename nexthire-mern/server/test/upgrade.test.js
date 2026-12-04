@@ -136,7 +136,9 @@ test('forgot-password response is uniform and never exposes a reset token', asyn
   }).expect(200);
   assert.deepEqual(known.body, unknown.body);
   assert.equal(known.body.token, undefined);
-  const message = testOutbox.find((mail) => mail.to === recoveryUser.email);
+  const message = testOutbox.find(
+    (mail) => mail.to === recoveryUser.email && mail.text.includes('/reset-password#token='),
+  );
   assert.ok(message);
   const token = /token=([a-f0-9]{64})/.exec(message.text)[1];
   const stored = await User.findById(recoveryUser._id).select('+passwordResetHash');
@@ -149,7 +151,9 @@ test('forgot-password response is uniform and never exposes a reset token', asyn
 test('password reset is single-use and revokes every old session', async () => {
   const secondSession = await login(recoveryUser.email);
   const token = /token=([a-f0-9]{64})/.exec(
-    testOutbox.find((mail) => mail.to === recoveryUser.email).text,
+    testOutbox.find(
+      (mail) => mail.to === recoveryUser.email && mail.text.includes('/reset-password#token='),
+    ).text,
   )[1];
   await write(request(app), 'post', '/api/auth/reset-password', {
     token,

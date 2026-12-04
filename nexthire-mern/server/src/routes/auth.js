@@ -7,6 +7,8 @@ import { assert } from '../lib/errors.js';
 import { requireAuth, createSession, clearSession } from '../middleware/auth.js';
 import { requireRole } from '../middleware/auth.js';
 import { candidateProfileSchema } from '../lib/candidate-validation.js';
+import { issueEmailVerification } from '../lib/email-verification.js';
+import { recordOperationalError } from '../lib/monitoring.js';
 
 export const authRouter = Router();
 authRouter.put('/candidate-profile', requireAuth, requireRole('candidate'), async (req, res) => {
@@ -30,7 +32,14 @@ authRouter.post('/register', authLimit, async (req, res) => {
     'An account with this email already exists. Please sign in.',
   );
   const { password, ...profile } = data;
-  const user = await User.create({ ...profile, passwordHash: await bcrypt.hash(password, 12) });
+  const user = await User.create({
+    ...profile,
+    emailVerificationVersion: 1,
+    passwordHash: await bcrypt.hash(password, 12),
+  });
+  await issueEmailVerification(user).catch(() =>
+    recordOperationalError({ code: 'VERIFICATION_MAIL_FAILED', source: 'email-verification' }),
+  );
   createSession(res, user);
   res.status(201).json({ user });
 });

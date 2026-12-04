@@ -219,7 +219,7 @@ export default function CareerProfile() {
     </>
   );
 }
-function EntryForm({ kind, entry, onSave }) {
+export function EntryForm({ kind, entry, onSave, submitLabel = 'Add to profile draft' }) {
   const [form, setForm] = useState({
     institution: '',
     degree: '',
@@ -399,7 +399,7 @@ function EntryForm({ kind, entry, onSave }) {
         />
       )}
       <Button className="btn-primary" type="submit">
-        Add to profile draft
+        {submitLabel}
       </Button>
     </form>
   );
@@ -413,7 +413,7 @@ function monthLabel(value) {
       })
     : '';
 }
-function EntrySummary({ kind, entry }) {
+export function EntrySummary({ kind, entry }) {
   const title =
     kind === 'education' ? entry.degree : kind === 'certifications' ? entry.name : entry.title;
   const subtitle =

@@ -20,7 +20,10 @@ import {
 } from '../lib/validation.js';
 import { assert, escapeRegex } from '../lib/errors.js';
 import { applicationView, applicationStatuses } from '../lib/application-workflow.js';
-import { buildJobSearch } from '../lib/job-search.js';
+import { buildJobSearch, searchPipeline } from '../lib/job-search.js';
+import { recordJobView } from '../lib/analytics.js';
+import { withWriteLease } from '../lib/operation-state.js';
+import { recordOperationalError } from '../lib/monitoring.js';
 
 export const jobsRouter = Router();
 jobsRouter.get('/meta', async (_req, res) => {
@@ -50,9 +53,10 @@ jobsRouter.get('/meta', async (_req, res) => {
 });
 jobsRouter.get('/', async (req, res) => {
   const { page, limit, skip } = pagination(req.query);
-  const { filter, sorting } = buildJobSearch(req.query);
+  const search = buildJobSearch(req.query);
+  const { filter } = search;
   const [jobs, total] = await Promise.all([
-    Job.find(filter).sort(sorting).skip(skip).limit(limit).lean(),
+    Job.aggregate(searchPipeline(search, skip, limit)),
     Job.countDocuments(filter),
   ]);
   res.json({ jobs, pagination: { page, limit, total, pages: Math.ceil(total / limit) } });
@@ -72,6 +76,9 @@ jobsRouter.get('/:id', optionalAuth, async (req, res) => {
         .lean()
     : null;
   const recruiter = await User.findById(job.recruiter).select('recruiterVerification.status');
+  await withWriteLease(() => recordJobView(req, job), { skipIfBusy: true }).catch(() =>
+    recordOperationalError({ code: 'JOB_VIEW_RECORD_FAILED', source: 'analytics' }),
+  );
   res.json({
     job: {
       ...job,

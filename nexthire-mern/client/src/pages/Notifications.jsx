@@ -81,6 +81,7 @@ export default function Notifications() {
             { value: 'interviews', label: 'Interviews' },
             { value: 'messages', label: 'Messages' },
             { value: 'jobs', label: 'Job alerts' },
+            { value: 'billing', label: 'Billing' },
           ]}
         />
         <Button
@@ -218,6 +219,7 @@ function EmailPreferences({ preferences }) {
         ['interviewEmails', 'Interview invitations, responses and reminders'],
         ['messageEmails', 'New conversation messages'],
         ['jobAlertEmails', 'New matches for saved job searches'],
+        ['billingEmails', 'Payment confirmations and pass renewal reminders'],
       ].map(([key, label]) => (
         <label className="checkbox-label" key={key}>
           <input

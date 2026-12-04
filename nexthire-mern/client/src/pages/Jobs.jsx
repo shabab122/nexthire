@@ -12,6 +12,7 @@ import {
 } from '../components/UI';
 import JobCard from '../components/JobCard';
 import { SaveSearchButton } from './Discovery';
+import AdvancedSearch from '../components/AdvancedSearch';
 
 const categories = [
   'Engineering',
@@ -48,11 +49,20 @@ export default function Jobs() {
     q.trim() ? next.set('q', q.trim()) : next.delete('q');
     location.trim() ? next.set('location', location.trim()) : next.delete('location');
     next.delete('page');
+    if (!q.trim() && next.get('sort') === 'relevance') next.delete('sort');
     setParams(next);
   }
-  const filters = ['category', 'type', 'workMode', 'experience', 'currency'].filter((key) =>
-    params.get(key),
-  );
+  const filters = [
+    'category',
+    'type',
+    'workMode',
+    'experience',
+    'currency',
+    'salaryMin',
+    'salaryMax',
+    'skills',
+    'postedWithin',
+  ].filter((key) => params.get(key));
   return (
     <div className="page-shell">
       <section className="jobs-banner">
@@ -166,23 +176,17 @@ export default function Jobs() {
                   const next = new URLSearchParams(params);
                   const value = event.target.value;
                   value ? next.set('currency', value) : next.delete('currency');
-                  if (!value && next.get('sort') === 'salary') next.delete('sort');
+                  if (!value) {
+                    if (next.get('sort') === 'salary') next.delete('sort');
+                    next.delete('salaryMin');
+                    next.delete('salaryMax');
+                  }
                   next.delete('page');
                   setParams(next);
                 }}
                 options={[{ value: '', label: 'Any currency' }, 'BDT', 'USD', 'EUR', 'GBP']}
               />
-              {params.get('sort') === 'salary' && (
-                <Select
-                  label="Salary period"
-                  value={params.get('salaryPeriod') || 'month'}
-                  onChange={(event) => update('salaryPeriod', event.target.value)}
-                  options={[
-                    { value: 'month', label: 'Monthly salaries' },
-                    { value: 'year', label: 'Annual salaries' },
-                  ]}
-                />
-              )}
+              <AdvancedSearch params={params} setParams={setParams} />
             </div>
           </details>
           <div className="sidebar-tip">
@@ -211,6 +215,12 @@ export default function Jobs() {
               >
                 <option value="newest">Newest first</option>
                 <option value="deadline">Deadline first</option>
+                <option
+                  value="relevance"
+                  disabled={params.get('searchMode') !== 'indexed' || !params.get('q')}
+                >
+                  Keyword relevance
+                </option>
                 <option value="salary" disabled={!params.get('currency')}>
                   Salary: high to low
                 </option>
@@ -223,10 +233,12 @@ export default function Jobs() {
                 <button
                   key={key}
                   onClick={() => {
-                    if (key === 'currency' && params.get('sort') === 'salary') {
+                    if (key === 'currency') {
                       const next = new URLSearchParams(params);
                       next.delete(key);
-                      next.delete('sort');
+                      if (next.get('sort') === 'salary') next.delete('sort');
+                      next.delete('salaryMin');
+                      next.delete('salaryMax');
                       next.delete('page');
                       setParams(next);
                     } else update(key, '');

@@ -48,7 +48,7 @@ notificationsRouter.get('/', async (req, res) => {
   }
   if (req.query.group)
     filter.group = validate(
-      z.enum(['applications', 'connections', 'interviews', 'messages', 'jobs']),
+      z.enum(['applications', 'connections', 'interviews', 'messages', 'jobs', 'billing']),
       req.query.group,
     );
   const [notifications, total, unread] = await Promise.all([

@@ -37,9 +37,15 @@ export async function api(path, options = {}) {
   if (
     options.method &&
     options.method !== 'GET' &&
-    ['notifications', 'applications', 'people', 'interviews', 'messaging', 'discovery'].some(
-      (prefix) => path === '/' + prefix || path.startsWith('/' + prefix + '/'),
-    )
+    [
+      'notifications',
+      'applications',
+      'people',
+      'interviews',
+      'messaging',
+      'discovery',
+      'billing',
+    ].some((prefix) => path === '/' + prefix || path.startsWith('/' + prefix + '/'))
   )
     window.dispatchEvent(new Event('notifications-updated'));
   return data;
@@ -51,6 +57,7 @@ export const queryString = (object) => {
   return params.toString();
 };
 
+export const apiUrl = (path) => base + path;
 export const fileUrl = (id) => base + '/files/' + id;
 export const avatarUrl = (user) =>
   user?.avatarFile?.fileId ? fileUrl(user.avatarFile.fileId) : undefined;

@@ -1,35 +1,37 @@
-# Delivery verification — NextHire v1.3.0
+# Delivery verification — NextHire v1.4.0
 
-Verified on 3 December 2026 (Asia/Dhaka), with Node.js 24.22.3 and npm 11.19.1. This release was developed from the delivered v1.2 source ZIP, preserving its original source paths and technology stack.
+Verified on 3 December 2026 (Asia/Dhaka), using Node.js 24.22.3 and npm 11.19.1. Work began with the supplied v1.3 ZIP. Source SHA-256: `0e4ed534a4925d86bd571e9d97bde380472f9d27d8354557304f34fbb22e87e7`. Original project paths and technology stack are retained. The earlier delivery record is preserved as VERIFICATION_v1.3.md.
 
-| Check                                      | Observed result                                                                                                                                          |
-| ------------------------------------------ | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Server, test and utility JavaScript syntax | 60 files checked; passed                                                                                                                                 |
-| Real-MongoDB integration tests             | 111 passed; 0 failed; 0 skipped                                                                                                                          |
-| Prior-version regression coverage          | All 69 previous tests retained and passed                                                                                                                |
-| New feature coverage                       | 42 new integration tests passed                                                                                                                          |
-| React production build                     | Passed; 1,780 modules transformed                                                                                                                        |
-| Production dependency audit                | npm audit --omit=dev reported 0 vulnerabilities at this check                                                                                            |
-| Hiring board in browser                    | All stages and counts loaded; explicit status selection; private note saved through the actual API                                                       |
-| Interview in browser                       | Recruiter sent an invitation; candidate accepted with a message and submitted a different-time request; history reflected each action                    |
-| Messaging in browser                       | Recruiter message and candidate reply persisted; recipient unread count cleared on reading                                                               |
-| Report moderation in browser               | Fictional received message reported; admin reviewed the correct content and saved a resolved decision                                                    |
-| Saved search in browser                    | Current React/Remote filters were retained; saved search appeared in the dashboard; pause/resume worked                                                  |
-| Recommendations in browser                 | Final profile-skill filtering showed relevant Frontend Developer and Full Stack Engineer roles with matching skills                                      |
-| Responsive layout                          | Hiring board, interviews, conversation, saved searches and recommendations checked in a 390px iframe; document/content widths both 375px after scrollbar |
+| Check | Observed result |
+| --- | --- |
+| Server/test/utility syntax | 83 files checked; passed |
+| Automated tests | 172 passed; 0 failed; 0 skipped, using isolated real MongoDB 7.0.24 |
+| Prior regression coverage | 111 earlier cases retained and passed; reset-mail fixture explicitly selects the reset message now that registration also sends verification mail |
+| Added v1.4 coverage | 61 cases passed, including permissions, concurrency, real backup/restore and provider/model contracts |
+| React production build | Passed, 1788 modules transformed; new CV/report/operations/billing pages split into separate chunks; main JS about 422 KB / 120 KB gzip |
+| Production dependency audit | npm audit --omit=dev reported zero vulnerabilities at this check |
+| Advanced search in browser | BDT/month minimum 50000 + exact React returned the two matching fictional jobs and retained the URL/filter values |
+| CV builder in browser | Edited skills, saved a private draft, enabled PDF actions and generated an explicitly labelled Basic checklist through the real API |
+| Bilingual CV visual review | Generated/rendered a real English/Bengali PDF with bundled Noto fonts; corrected an extra footer page and verified a concise CV has one page with footer 1 / 1; long-CV pagination tested |
+| Recruiter reports in browser | Job/application counters, daily chart, cohort stages, scope selector and export link rendered from the real API |
+| Billing in browser | Development-only simulated subscription checkout completed; order showed paid and an active 30-day pass with three promotion credits; no actual money/provider used |
+| Admin recovery in browser | Created an encrypted backup, observed creating → ready, verified the archive and displayed its verification timestamp |
+| Verification UI in browser | Existing fictional account showed unverified status; Send verification email wrote to private local transport and enabled the 60-second resend cooldown |
+| Responsive checks | CV builder, reports, billing, operations, email settings and job search reviewed in a 390 CSS-px iframe; body client/scroll widths both 375 px after scrollbar. Tables/chart scroll inside their own containers |
+| Real restore test | Authenticated archive restored into a separate empty test database; BSON types, private GridFS bytes, text/TTL/unique indexes and unchanged source data checked |
+| Archive exclusions | No real environment file, recovery key, merchant secret, runtime database, private mail, generated backup, QA session helper, node_modules or compiled dist is included |
 
-The original 69 tests cover accounts, password recovery, admin permissions, recruiter verification, company teams, moderation, CV/photo upload, career profiles, application workflow/history, notifications and applicant filtering. New tests exercise author-only notes, board compatibility, interview access/validation/overlap/concurrency/stale changes/responses/reminders, private messaging/retries/read cursors/pagination/blocking/report moderation, saved-search privacy/validation/quota races/new-publication cursors/deduplication/state checks, recommendations/empty/fallback cases, cancellation recovery and revoked-team access.
+The suites cover advanced salary/skill/date/indexed filters and saved alerts, daily-view privacy/deduplication, hiring scopes/cohort-versus-event totals/CSV injection defence, private revisioned CV drafts, bilingual PDF and snapshot isolation, consented local-AI request shaping and validated fallback, server-priced/idempotent billing, credit overspend prevention, queued manual renewals, interrupted activation repair, provider signature/amount/currency/transaction/risk boundaries, narrow callback behaviour, admin reauthentication, real authenticated encryption/restore/index reconstruction, barrier draining and retention, error redaction/reopening, setup key preservation and single-use verification/replay/concurrency/email-delivery compatibility.
 
-Browser checks used the real compiled frontend, Express API and temporary real MongoDB, with fictional local demo accounts. A separate test harness supplied test-account sessions and a narrow viewport. No test-only session helpers, runtime databases, screenshots or preview routes are shipped in the source archive. The final recommendation change was rebuilt, retested and reviewed again at desktop and narrow widths.
+Browser review used the actual compiled React client, Express API and temporary real MongoDB, populated only with fictional demo data. A separate local QA harness supplied fictional test sessions, a temporary operations grant and a narrow iframe. The harness, test database, runtime archives and private local mail are outside the shipped source. Browser-owned extension metadata errors were observed; no application failure was inferred from those extension messages.
 
-The normal Node startup and local demo launch the persisted activity/email workers. Browser QA ran the activity worker but did not send external email. Automated delivery checks used the isolated test mail transport. Real SMTP provider delivery was not exercised; verify your configured sender with a controlled mailbox before public use.
+## What was not established by these checks
 
-No live hosting deployment was performed. Email verification remains deferred. These results cover the tested scenarios and are not a complete accessibility, penetration, load or distributed-system audit. The dependency audit is a point-in-time registry report; delivery/retry boundaries are documented in UPGRADE_v1.3.md.
+- No live hosting/deployment or production database change was performed.
+- SSLCOMMERZ HTTP calls were exercised against explicit contract doubles, not actual merchant sandbox/live credentials. The browser used only local payment simulation. Real checkout, IPN reachability, settlement, refunds/chargebacks and merchant approval require your own acceptance work.
+- Local Ollama request/response validation, payload boundaries and fallback were tested with controlled responses. No installed local model was run; model quality, Bangla fluency, hardware performance and resource use need your own configured server tests.
+- Email used isolated in-memory/private file transports. No message was sent to an external recipient and real SMTP deliverability was not tested.
+- Scheduled backups require a continuously running API and persistent disk; the schedule validation and backup engine were tested, not a multi-day uptime guarantee. External writers and native TTL deletions do not join the application write barrier.
+- This is not a full screen-reader/accessibility, penetration, load, disaster-recovery infrastructure or distributed-system audit. The dependency audit is a point-in-time registry result.
 
-## Source provenance
-
-Input: nexthire-mern-v1.2.zip
-
-Input SHA-256: 016ab66bbabc4c8f8e64df77228c24a7d1a45a24b801e3d76349f0e634625881
-
-The archive retains all 107 original source paths. Locked dependency versions are retained; no new third-party service credentials are required. Generated build output and node_modules are excluded. Run the included install/build commands.
+See UPGRADE_v1.4.md, OPERATIONS.md and BILLING_AI.md for exact service/configuration and recovery boundaries.

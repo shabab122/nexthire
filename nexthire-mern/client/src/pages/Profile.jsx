@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import ProfileMedia from '../components/ProfileMedia';
+import { EmailStatusCard } from './EmailVerification';
 import { ShieldCheck, Link2, Check } from 'lucide-react';
 import { useAuth } from '../store/auth';
 import { api, avatarUrl } from '../lib/api';
@@ -68,6 +69,7 @@ export default function Profile() {
       <PageIntro eyebrow="TELL YOUR STORY" title="My profile">
         A little about you. A lot of possibility.
       </PageIntro>
+      <EmailStatusCard />
       <div className="profile-cover panel">
         <Avatar name={form.name || user.name} src={avatarUrl(user)} large />
         <div>

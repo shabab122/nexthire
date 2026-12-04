@@ -182,3 +182,93 @@ Saved criteria use the existing q, location, category, type, workMode, experienc
 Notifications add interviews, messages and jobs groups. Preferences add interviewEmails, messageEmails and jobAlertEmails. PUT /api/notifications/preferences accepts any subset of the five boolean choices and retains omitted values, including compatibility with the original two-field update body. Notification context stays internal; clients still receive the existing safe notification view.
 
 Interview and job-alert workers enqueue durable notification records, and the existing email worker rechecks state/access/preferences at delivery. See UPGRADE_v1.3.md for timing, persistence and non-transactional delivery boundaries.
+
+# v1.4 API additions
+
+All prior endpoints and role rules remain. New JSON endpoints use the same cookie authentication and Origin protections. Binary PDF/CSV/archive routes are called with the session cookie. The provider form routes are a narrow server-to-server exception and validate provider signature plus authoritative payment proof.
+
+## Advanced job search
+
+`GET /api/jobs` additionally accepts:
+
+| Field | Values / meaning |
+| --- | --- |
+| `salaryMin`, `salaryMax` | Nonnegative integer amount up to 100000000, optional; require currency and use salaryPeriod; job/selected ranges must overlap |
+| `skills` | Comma-separated, up to five exact case-insensitive skills, each at most 40 characters; all required |
+| `postedWithin` | `1`, `3`, `7`, `14`, `30`, `90`, or empty; first publication age in days |
+| `searchMode` | `keyword` (existing escaped substring behaviour) or `indexed` (MongoDB text index over title/company/skills/description/requirements) |
+| `sort=relevance` | Requires a nonempty indexed keyword query; other existing sorts remain |
+
+Saved-search create/update accepts these same fields in `criteria`. Existing saved criteria default to prior behaviour. Search indexing uses sanitized quoted terms, up to ten; punctuation-heavy queries may have different tokenisation from substring matching. Ranking is not semantic AI. Active paid promotions rank ahead only under newest-first ordering and expose `promotedUntil` for a Sponsored label; internal search scores are omitted.
+
+## Hiring analytics
+
+| Method | Path | Access / body |
+| --- | --- | --- |
+| GET | `/api/analytics` | Recruiter/admin; query `from`, `to` (ISO UTC dates, ordered range up to 365 days apart, no future end), optional company/job |
+| GET | `/api/analytics/export` | Same permission scope/query; UTF-8 CSV attachment, formula-safe quoted cells |
+
+Response includes `range`, `summary`, `stages`, `transitions`, `daily`, `jobs` and `viewNote`. Company ownership/manager permissions and own-job recruiter permissions are enforced. Job detail reads record approximate daily viewers; owner/reviewer/admin reads are excluded. Stored view keys are daily HMACs rather than raw IPs. Retention is 90 days. Application totals/current stages use received-in-range cohorts; transition totals use actual in-range history events and exclude legacy imports.
+
+## Candidate CV and feedback
+
+| Method | Path | Access / body |
+| --- | --- | --- |
+| GET | `/api/cv/draft` | Candidate; existing private draft or profile-derived unsaved data, revision -1 |
+| PUT | `/api/cv/draft` | Candidate; `{revision, data}`, -1 creates, current __v updates with compare-and-set |
+| GET | `/api/cv/profile-source` | Candidate; current profile transformed to CV data, no mutation |
+| GET | `/api/cv/draft/pdf` | Candidate; saved draft as private PDF attachment |
+| POST | `/api/cv/draft/use` | Candidate; `{revision}`; generates private GridFS PDF and selects it for future applications |
+| POST | `/api/cv/reviews` | Candidate, 8/hour; `{revision, useAI, jobDescription?, language?: en|bn}` |
+| GET | `/api/cv/reviews` | Candidate; latest ten own reviews |
+| DELETE | `/api/cv/reviews/:id` | Candidate; remove own review only |
+
+CV data fields: `name`, `headline`, `email`, `phone`, `location`, `website`, `summary`, `skills`, `career` (same validated education/experience/projects/certifications shape) and `template=classic|modern`. Draft content is capped at 95 KB. A stale revision returns 409. Profile/submitted application snapshots remain separate. Feedback mode is explicitly `basic` or `ollama`, with a labelled fallback reason. AI is only called on explicit request; schema-invalid/oversized/offline output falls back. Reviews expire after 90 days.
+
+## Company billing
+
+| Method | Path | Access / body |
+| --- | --- | --- |
+| GET | `/api/billing/catalog` | Recruiter; prices in integer paisa, durations, credits, mode, automaticRenewal=false |
+| GET | `/api/billing/company/:id` | Company owner/manager; company orders (latest 30), unexpired/upcoming grants and company jobs |
+| POST | `/api/billing/checkout` | Owner/manager, 20/hour; `{companyId, kind: promotion|subscription, jobId?, clientId: UUID, contact?}` |
+| GET | `/api/billing/orders/:id` | Current company owner/manager; sanitised order |
+| POST | `/api/billing/orders/:id/check` | Owner/manager; authoritative provider check, at least 10 seconds apart |
+| POST | `/api/billing/orders/:id/demo` | Owner/manager, development demo only; `{outcome: success|failed|cancelled}` |
+| POST | `/api/billing/redeem` | Owner/manager; `{companyId, grantId, jobId, clientId: UUID}` |
+| GET | `/api/billing/admin/orders` | Admin; paginated, optional status and `review=true` |
+| PATCH | `/api/billing/admin/orders/:id/review` | Admin; `{note}` 10–1000 chars, approve a paid risk-held service and audit |
+| POST | `/api/billing/provider/:outcome` | Signature-authenticated form callback, outcome ipn/success/fail/cancel; server validation/query before activation |
+| GET | `/api/billing/provider/:outcome` | Redirect only, tran_id query; does not activate a payment |
+
+Provider checkout additionally requires verified account email and genuine contact `{name,email,phone,address,city,postcode,country}`. The email must equal the verified account email. Client price/currency/duration fields are rejected; the server snapshots them. An identical checkout UUID retries its existing order; conflicting reuse returns 409. Responses omit session keys, merchant ID and validation secrets. Credits use idempotent references and a company lease to prevent overspend. Demo status can never activate a real-provider order.
+
+Order states: pending/paid/failed/cancelled/expired. Paid orders may still need `reviewRequired` or an eligibility/activation retry. Benefits are activated separately and idempotently, with fulfilment time. A confirmed paid order is not downgraded by a later cancellation/failure. No automatic debit or refund endpoint is supplied. See BILLING_AI.md for the full contract and merchant acceptance requirements.
+
+## Recovery and monitoring
+
+| Method | Path | Access / body |
+| --- | --- | --- |
+| GET | `/api/operations/status` | Admin; health/queues/key ID/latest backup/schedule/services and backupUnlocked (no secrets) |
+| POST | `/api/operations/reauth` | Admin, limited; `{password}`; five-minute HttpOnly operations grant |
+| PUT | `/api/operations/settings` | Admin + operations grant; `{backupIntervalHours: 0|6|12|24|168, retention: 2..30}` |
+| GET | `/api/operations/backups` | Admin; paginated backup records, no server file path |
+| POST | `/api/operations/backups` | Admin + grant; 202 queued, actual generation is asynchronous |
+| GET | `/api/operations/backups/:id/download` | Admin + grant; encrypted .nhbackup attachment only |
+| POST | `/api/operations/backups/:id/verify` | Admin + grant; authenticate/decompress/check archive; no restore |
+| GET | `/api/operations/errors` | Admin; paginated `state=open|resolved` |
+| PATCH | `/api/operations/errors/:id` | Admin; `{note}` 5–1000 chars, mark reviewed; recurrence reopens |
+
+Restore is intentionally CLI-only and refuses an active/source/nonempty target. See OPERATIONS.md. Mutating HTTP requests can briefly return 503 with Retry-After: 2 during backup maintenance; reads/health remain available. Unexpected 5xx responses contain a requestId and X-Request-ID for grouped operational review without exposing raw server errors.
+
+## Email verification (implemented last)
+
+| Method | Path | Access / body |
+| --- | --- | --- |
+| GET | `/api/auth/email-verification` | Signed in; own email, verified/verifiedAt and resend availability |
+| POST | `/api/auth/email-verification/resend` | Signed in, 10/hour, one-minute cooldown; mail transport sends a new private link |
+| POST | `/api/auth/email-verification/confirm` | Public, 25/15 min; `{token}` exactly 64 lowercase hex characters |
+
+Registration sends a verification email through the existing private transport. Only a SHA-256 token hash and expiry are stored, excluded from normal user JSON. Links expire in 24 hours, are atomically consumed and are invalidated by resend. The token is in the frontend fragment, removed after reading; viewing the link does not consume it. Confirmation requires an explicit POST and does not create a login cookie or change account role. Suspended accounts cannot confirm. Profile updates cannot forge ownership fields.
+
+New accounts have verification version 1 and receive activity email only after verification; in-app activity/access remains available. Existing version-0 accounts keep their previous delivery/access while ownership is still unverified. Real SSLCOMMERZ purchases always require verified ownership. Account email remains immutable through profile editing.

@@ -20,6 +20,7 @@ export function createSession(res, user) {
 }
 export function clearSession(res) {
   res.clearCookie(cookieName, cookieOptions);
+  res.clearCookie('nh_ops', { ...cookieOptions, path: '/api/operations', sameSite: 'strict' });
 }
 export async function requireAuth(req, res, next) {
   const token = req.cookies[cookieName];

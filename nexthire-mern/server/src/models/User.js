@@ -47,6 +47,11 @@ const schema = new mongoose.Schema(
     name: { type: String, required: true, maxlength: 80 },
     email: { type: String, required: true, unique: true, lowercase: true, trim: true },
     passwordHash: { type: String, required: true, select: false },
+    emailVerifiedAt: { type: Date, default: null },
+    emailVerificationVersion: { type: Number, default: 0 },
+    emailVerificationHash: { type: String, select: false },
+    emailVerificationExpiresAt: { type: Date, select: false },
+    emailVerificationRequestedAt: { type: Date, select: false },
     role: {
       type: String,
       enum: ['candidate', 'recruiter', 'admin'],
@@ -91,6 +96,7 @@ const schema = new mongoose.Schema(
       interviewEmails: { type: Boolean, default: true },
       messageEmails: { type: Boolean, default: true },
       jobAlertEmails: { type: Boolean, default: true },
+      billingEmails: { type: Boolean, default: true },
     },
     skills: { type: [String], default: [] },
     discoverable: { type: Boolean, default: false },
@@ -101,6 +107,9 @@ const schema = new mongoose.Schema(
     toJSON: {
       transform: (_doc, ret) => {
         delete ret.passwordHash;
+        delete ret.emailVerificationHash;
+        delete ret.emailVerificationExpiresAt;
+        delete ret.emailVerificationRequestedAt;
         delete ret.sessionVersion;
         delete ret.passwordResetHash;
         delete ret.passwordResetExpiresAt;

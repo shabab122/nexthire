@@ -1,24 +1,23 @@
 # NextHire — Careers, Companies & Hiring Teams
 
-Version 1.3.0 · React, Zustand, Node.js, Express and MongoDB
+Version 1.4.0 · React, Zustand, Node.js, Express and MongoDB
 
-NextHire connects candidates with jobs and professional contacts, and gives recruiters a company workspace for hiring. This release extends the supplied v1.2 ZIP in place. Email verification remains deferred.
+NextHire connects candidates with jobs and professional contacts, and gives recruiters a company workspace for hiring. This release updates the supplied v1.3 ZIP in place. The existing stack, routes, account roles and working hiring features are retained.
 
 ## What is included
 
-All v1.2 features remain available, including accounts, admin moderation, company teams, private uploads, career profiles, application history, notifications and applicant filtering.
+All features from v1.1–v1.3 remain, including password recovery, moderation, company teams, private uploads, career profiles, application history, notifications, applicant filtering, private notes, hiring boards, interviews, messaging, saved searches and recommendations.
 
-This release completes the next five planned items:
+| Roadmap item | Added in v1.4 | Where to find it |
+| --- | --- | --- |
+| 16 | Salary overlap, exact skills, first-publication dates and MongoDB indexed search | Find a job → Advanced filters; saved searches support these filters |
+| 17 | Job reach, application trends, hiring stages and CSV exports | Recruiter → Analytics & reports; Admin → Analytics |
+| 19 | Encrypted backups, archive verification, safe CLI restore, scheduling and grouped errors | Admin → Operations & recovery |
+| 20 | Private CV builder, Bengali/English PDF, local Ollama feedback and basic checklist | Candidate → CV builder & feedback |
+| 20 | SSLCOMMERZ BDT promotion checkout and Recruiter Pro passes | Recruiter company owner/manager → Company billing; Admin → Payment review |
+| 1, implemented last | Single-use email verification and resend | Email verification in the account navigation |
 
-| Item | Feature                        | Behaviour                                                                                           |
-| ---- | ------------------------------ | --------------------------------------------------------------------------------------------------- |
-| 11   | Private notes and hiring board | Author-only review notes and paginated application stages using the existing transition rules       |
-| 12   | Interview scheduling           | Invitations, local times, overlap checks, responses, rescheduling, cancellation and reminders       |
-| 13   | Candidate–recruiter messaging  | Application-scoped private threads, read markers, block/report and admin review                     |
-| 14   | Saved searches and job alerts  | Saved current filters, pause/edit/remove and deduplicated new-job notifications                     |
-| 15   | Job recommendations            | Profile/project skill matching, visible reasons, location ordering and honest fallback/empty states |
-
-New screens match the existing green NextHire interface and responsive dashboard layout. Email verification is not included.
+New screens follow the established green interface and responsive layout. Real payment, local AI and real email delivery require your own server configuration. The default local payment demo never charges money. A Recruiter Pro subscription is a manually renewed 30-day pass with three promotion credits; there is no automatic recurring debit.
 
 ## Requirements
 
@@ -36,7 +35,7 @@ Installs the exact locked packages.
 npm run setup
 ```
 
-Creates `server/.env` with a private random JWT secret; existing settings are preserved.
+Creates `server/.env` with private random authentication and backup encryption keys. Existing settings and valid backup keys are preserved; a missing or blank backup key is generated once. Keep this key securely for recovery.
 
 ```bash
 npm run dev:demo
@@ -94,7 +93,7 @@ Local defaults use `MAIL_MODE=file`. Email messages stay in the private, ignored
 npm run mail:inbox
 ```
 
-Open the link in the message. Reset links expire after 15 minutes and work once. A reset request never returns a token in the API response. Password changes invalidate all previous sessions. Email verification is not included in this version.
+Open the link in the message. Reset links expire after 15 minutes and work once. A reset request never returns a token in the API response. Password changes invalidate all previous sessions. Email verification uses separate 24-hour links; see the v1.4 section below.
 
 For real delivery, configure your SMTP provider in `server/.env`:
 
@@ -173,7 +172,7 @@ npm test
 npm run build
 ```
 
-The tests use isolated real MongoDB processes, not your normal database. See `docs/TESTING.md`, `docs/VERIFICATION.md` and `docs/API.md`. For this release's details, see docs/UPGRADE_v1.3.md; previous release notes remain in docs/UPGRADE_v1.1.md and docs/UPGRADE_v1.2.md. A commit message is included in `COMMIT_MESSAGE.txt`.
+The tests use isolated real MongoDB processes, not your normal database. See `docs/TESTING.md`, `docs/VERIFICATION.md` and `docs/API.md`. For this release’s upgrade instructions, see docs/UPGRADE_v1.4.md; earlier release notes remain in docs/UPGRADE_v1.1.md, docs/UPGRADE_v1.2.md and docs/UPGRADE_v1.3.md. A commit message is included in `COMMIT_MESSAGE.txt`.
 
 ## CVs, photos and career profiles
 
@@ -206,11 +205,11 @@ For public use, verify SMTP with a controlled mailbox. Delivery is retried, but 
 
 ## Boundaries
 
-Email verification, advanced job search, analytics/reports, production backup/monitoring and optional CV-builder/AI-feedback/paid features remain future work. No automated AI hiring decision is implemented.
+AI feedback is optional writing advice reviewed by the candidate. It does not rank candidates, score employability or make hiring decisions. Production payment approval, real SMTP delivery and actual local-model quality must be validated with your own configured services.
 
 PDF uploads are restricted by size and header/end-marker checks and are served as authenticated attachments. This is not comprehensive PDF malware scanning. Archived CV versions are retained for application history; unused-file retention/purging is not automatic. Plan storage retention and malware scanning for an exposed production service.
 
-Rate limits are per server process; a shared limiter is needed for multiple server instances. Search remains bounded regex search. Backup/restore, full accessibility testing, load testing and a penetration audit remain deployment work.
+Rate limits are per server process; a shared limiter is needed for multiple server instances. Search supports escaped substring matching and indexed word search; it does not add an external search engine or semantic ranking. Backups are encrypted logical exports coordinated with application writers, with no replica-set/oplog dependency. Full accessibility testing, load testing, penetration testing, independent uptime monitoring and off-server backup copies remain deployment responsibilities.
 
 Do not commit private environment settings, local mail messages, personal CVs or node_modules. Install dependencies using the lockfile.
 
@@ -221,3 +220,17 @@ Open an applicant's **Private notes & interview** tools, or switch to the **Hiri
 Candidates can **Save this search** while browsing and manage criteria in **Saved searches & alerts**. **For you** shows skill-based recommendations with matching reasons. Existing jobs, applications and CV permissions are retained.
 
 The API process must remain running for automatic activity. Interview/job checks run every 30 seconds; each saved search is checked approximately every minute, with batches of 20 matches. Chat refreshes roughly every 15 seconds while visible. Activity emails reuse the existing SMTP/file configuration and notification preferences. Full permission, timing and persistence details are in docs/UPGRADE_v1.3.md.
+
+
+## v1.4 setup and behaviour
+
+Read [UPGRADE_v1.4.md](docs/UPGRADE_v1.4.md) when keeping an existing installation. Your database and `server/.env` are retained. New indexes are built at startup; allow time for a large jobs collection. Run `npm run setup` once to add a recovery key if your existing environment has none. Never replace an existing valid key while you still need its backups.
+
+- **Search:** choose a currency before salary filters/salary sorting, then choose month or year. Ranges use overlap, not currency conversion. Up to five exact skills must all match. Indexed matching also searches descriptions and requirements. Sponsored entries are labelled and rank ahead only for newest-first results.
+- **Analytics:** dates use UTC. Views are approximate per-job daily viewers, deduplicated by account or a daily HMAC of the network address. No raw IP is stored. View data expires after 90 days. Stage counts describe the selected application cohort; transition counts describe recorded status events during the date range. Imported legacy states do not invent hiring events.
+- **CV:** save a private draft, download the PDF, or explicitly choose it for future applications. Profile details and old application CV snapshots are preserved. Local AI receives writing content only after opting in for that request. Contact fields are omitted from the structured model payload, but text you type may itself contain personal information. Basic fallback is clearly labelled.
+- **Payments:** `BILLING_MODE=demo` is local-only; `off` disables new purchases. Production refuses demo mode. Set `sslcommerz_sandbox` with your sandbox credentials to test hosted checkout, and `sslcommerz_live` only after merchant approval. Prices are explicit server settings in BDT. The server validates transaction, amount, currency and risk before activation. Refunds and chargeback support are handled through the merchant account; no refund automation is supplied.
+- **Recovery:** encrypted archives contain application records and private GridFS CV/photos. Admin backup actions require a current-password confirmation valid for five minutes. Restore is a CLI operation into a different empty database. Scheduled backups require a running API and persistent private disk. Copy archives off-server and keep the encryption key separately.
+- **Email:** new registrations receive a 24-hour single-use link. Open it and press Verify my email. Resend has a one-minute cooldown and invalidates the old link. New accounts retain application access and in-app notifications; activity emails start after verification. Existing accounts keep working access/delivery while they verify. Real SSLCOMMERZ checkout always requires a verified account email.
+
+Detailed configuration, limits and operator commands: [OPERATIONS.md](docs/OPERATIONS.md), [BILLING_AI.md](docs/BILLING_AI.md), [API.md](docs/API.md). The delivery test record is [VERIFICATION.md](docs/VERIFICATION.md).
